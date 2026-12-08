@@ -2,6 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bullet-Train</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"%3E%3Cpath d="M4 46h28M12 58h22M20 70h16" stroke="%23b794ff" stroke-width="6" stroke-linecap="round" fill="none"%3E%3C/path%3E%3Crect x="36" y="90" width="80" height="6" rx="3" fill="%23b794ff"%3E%3C/rect%3E%3Cpath d="M42 82V54C42 44 50 38 60 38H78C98 38 114 56 114 74V82Z" fill="%231a0f1f" stroke="%23b794ff" stroke-width="5" stroke-linejoin="round"%3E%3C/path%3E%3Cg stroke="%23c6f36b" stroke-width="2.5" stroke-linecap="round" fill="none"%3E%3Cpath d="M54 52L74 47M54 52L74 60M54 52L74 73M54 70L74 47M54 70L74 60M54 70L74 73M74 47L98 64M74 60L98 64M74 73L98 64"%3E%3C/path%3E%3C/g%3E%3Ccircle cx="54" cy="52" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="54" cy="70" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="74" cy="47" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="74" cy="60" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="74" cy="73" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="98" cy="64" r="5.5" fill="%23b794ff"%3E%3C/circle%3E%3C/svg%3E">
 <meta name="claude:search" content="Bullet-Train, an end-to-end workspace for planning AI and robot training builds. You chat with an AI and step through goal, data, hardware, training and deployment to get a training plan, a recommended home or cloud hardware rig with GPUs, robot kits, cameras and controllers, and a cost estimate; save builds, filter example builds, browse models and papers by field and method, search papers by author, and read the latest AI news in a RAG feed. Dark plum three-column layout with a builds library, guided steps and a parts list, like a lab notebook crossed with a PC part picker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -26,7 +27,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:12px max(2vw,14px);border-bottom:1px solid var(--ln)}
-.logo{font:600 22px "Inter Tight",Inter,sans-serif;letter-spacing:-.01em}
+.logo{font:600 22px "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 .tabs{display:flex;gap:4px;flex:1 1 auto}
 .tabs a{padding:10px 14px;min-height:44px;border-radius:8px;text-decoration:none;color:var(--mu);font-weight:500;white-space:nowrap}
 .tabs a[aria-current=page]{background:#2d1d4d;color:var(--ink);box-shadow:inset 0 -2px 0 var(--pur)}
@@ -50,7 +51,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
 .seg button[aria-pressed=true]{background:var(--lime);color:#1a0f1f;border-color:var(--lime);font-weight:600}
 </style>
 <header class="top">
-  <div class="logo">Bullet-Train</div>
+  <div class="logo"><svg viewBox="0 0 120 120" width="34" height="34" aria-hidden="true" style="flex:none"><path d="M4 46h28M12 58h22M20 70h16" stroke="#b794ff" stroke-width="6" stroke-linecap="round" fill="none"></path><rect x="36" y="90" width="80" height="6" rx="3" fill="#b794ff"></rect><path d="M42 82V54C42 44 50 38 60 38H78C98 38 114 56 114 74V82Z" fill="#1a0f1f" stroke="#b794ff" stroke-width="5" stroke-linejoin="round"></path><g stroke="#c6f36b" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M54 52L74 47M54 52L74 60M54 52L74 73M54 70L74 47M54 70L74 60M54 70L74 73M74 47L98 64M74 60L98 64M74 73L98 64"></path></g><circle cx="54" cy="52" r="4.5" fill="#b794ff"></circle><circle cx="54" cy="70" r="4.5" fill="#b794ff"></circle><circle cx="74" cy="47" r="4.5" fill="#b794ff"></circle><circle cx="74" cy="60" r="4.5" fill="#b794ff"></circle><circle cx="74" cy="73" r="4.5" fill="#b794ff"></circle><circle cx="98" cy="64" r="5.5" fill="#b794ff"></circle></svg><span>Bullet-Train</span></div>
   <nav class="tabs scroll" aria-label="Views"><a href="#build">Build</a><a href="#explore">Explore</a><a href="#papers">Papers &amp; authors</a><a href="#research">Research</a><a href="#rag">RAG</a><a href="#live">Live training</a></nav>
   <button class="btn fill" id="newB" type="button">New build</button>
 </header>
