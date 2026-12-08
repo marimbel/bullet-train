@@ -5,6 +5,7 @@ import http from 'node:http';
 import { WebSocketServer } from 'ws';
 import Anthropic from '@anthropic-ai/sdk';
 import { XMLParser } from 'fast-xml-parser';
+import { timingSafeEqual } from 'node:crypto';
 
 const {
   PORT = 8080,
@@ -14,12 +15,16 @@ const {
   S2_API_KEY = '',                       // optional, Semantic Scholar
   GITHUB_TOKEN = '',                     // optional, raises GitHub search limits
   HF_TOKEN = '',                         // optional, raises Hugging Face limits
-  RELAY_KEY = 'dev',                     // trainers must send this to publish
+  RELAY_KEY = '',                        // trainers must send this to publish; publishing is off until it is set
   ALLOWED_ORIGINS = 'http://localhost:5173,https://marimbel.github.io',
   PLANS_PER_HOUR = '20',                 // per IP, protects your API bill
+  AI_CALLS_PER_DAY = '500',              // across all visitors: a hard ceiling on Claude spend
 } = process.env;
+if (!RELAY_KEY) console.warn('RELAY_KEY is not set: trainers cannot publish to the relay.');
 
 const app = express();
+app.set('trust proxy', 1); // Cloud Run sits behind one Google front end: use the real client IP for rate limits
+app.disable('x-powered-by');
 app.use(express.json({ limit: '200kb' }));
 const origins = ALLOWED_ORIGINS.split(',').map((s) => s.trim());
 app.use((req, res, next) => {
@@ -65,7 +70,8 @@ function arxivFetch(url) {
 }
 const xml = new XMLParser({ ignoreAttributes: false });
 async function searchArxiv(q, { cat = '', sort = 'relevance', n = 10 } = {}) {
-  const terms = q.split(/\s+/).filter(Boolean).map((w) => `all:${w}`).join('+AND+');
+  const terms = q.split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}._-]/gu, '')).filter(Boolean).slice(0, 12)
+    .map((w) => `all:${encodeURIComponent(w)}`).join('+AND+') || 'all:robot';
   const query = cat ? `(${terms})+AND+cat:${cat}` : terms;
   const url = `https://export.arxiv.org/api/query?search_query=${query}&sortBy=${sort === 'latest' ? 'submittedDate' : 'relevance'}&sortOrder=descending&max_results=${n}`;
   return cached(url, 3600e3, async () => {
@@ -214,11 +220,19 @@ Rules: cite only items from the RETRIEVED list, by their URL; never invent paper
 Say plainly when retrieved evidence is thin. Prefer the cheapest approach that can hit the target.`;
 
 const hits = new Map();
+let day = new Date().toISOString().slice(0, 10), dayCalls = 0;
 function allowPlan(ip) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== day) { day = today; dayCalls = 0; }
+  if (dayCalls >= +AI_CALLS_PER_DAY) return false;
   const now = Date.now(), list = (hits.get(ip) || []).filter((t) => now - t < 3600e3);
   if (list.length >= +PLANS_PER_HOUR) return false;
-  list.push(now); hits.set(ip, list); return true;
+  list.push(now); hits.set(ip, list); dayCalls++; return true;
 }
+setInterval(() => { // forget visitors with no calls in the last hour
+  const now = Date.now();
+  for (const [ip, list] of hits) if (!list.some((t) => now - t < 3600e3)) hits.delete(ip);
+}, 600e3).unref();
 
 app.post('/api/plan', async (req, res) => {
   if (!claude) return res.status(503).json({ error: 'ANTHROPIC_API_KEY not set' });
@@ -286,7 +300,9 @@ app.post('/api/chat', async (req, res) => {
 // POST /api/summarize {url,title,summary} → 3-line takeaway for a paper card, using the cheap model.
 app.post('/api/summarize', async (req, res) => {
   if (!claude) return res.status(503).json({ error: 'ANTHROPIC_API_KEY not set' });
-  const { title = '', summary = '' } = req.body || {};
+  if (!allowPlan(req.ip)) return res.status(429).json({ error: 'Hourly limit reached' });
+  const title = String(req.body?.title || '').slice(0, 300), summary = String(req.body?.summary || '').slice(0, 3000);
+  if (!title) return res.status(400).json({ error: 'title is required' });
   const key = 'sum:' + title;
   try {
     const text = await cached(key, 7 * 86400e3, async () => {
@@ -306,17 +322,28 @@ app.get('/healthz', (_, res) => res.send('ok'));
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws/train', maxPayload: 16 * 1024 * 1024 });
 const runs = new Map(); // run -> { subs:Set, hello, policy, rollout, metrics:[] }
+const MAX_RUNS = 100, MAX_SUBS = 200, TYPES = new Set(['hello', 'metrics', 'policy', 'rollout']);
 const runOf = (id) => {
-  if (!runs.has(id)) runs.set(id, { subs: new Set(), hello: null, policy: null, rollout: null, metrics: [] });
+  if (!runs.has(id)) { if (runs.size >= MAX_RUNS) return null; runs.set(id, { subs: new Set(), hello: null, policy: null, rollout: null, metrics: [] }); }
   return runs.get(id);
+};
+const keyOk = (k) => { // constant-time compare, so the key can't be guessed from response timing
+  if (!RELAY_KEY || typeof k !== 'string') return false;
+  const a = Buffer.from(k), b = Buffer.from(RELAY_KEY);
+  return a.length === b.length && timingSafeEqual(a, b);
 };
 wss.on('connection', (ws, req) => {
   const u = new URL(req.url, 'http://x');
-  const run = runOf((u.searchParams.get('run') || 'default').slice(0, 64));
+  const name = u.searchParams.get('run') || 'default';
+  if (!/^[\w.-]{1,64}$/.test(name)) return ws.close(4002, 'bad run name');
+  const run = runOf(name);
+  if (!run) return ws.close(4003, 'too many runs');
   if (u.searchParams.get('role') === 'pub') {
-    if (u.searchParams.get('key') !== RELAY_KEY) return ws.close(4001, 'bad key');
+    // Prefer the x-relay-key header: query strings end up in request logs.
+    if (!keyOk(req.headers['x-relay-key'] || u.searchParams.get('key'))) return ws.close(4001, 'bad key');
     ws.on('message', (raw) => {
       let m; try { m = JSON.parse(raw); } catch { return; }
+      if (!m || !TYPES.has(m.type)) return;
       if (m.type === 'metrics') { run.metrics.push(m); if (run.metrics.length > 1000) run.metrics.shift(); }
       else if (['hello', 'policy', 'rollout'].includes(m.type)) run[m.type] = m;
       const s = raw.toString();
@@ -325,6 +352,7 @@ wss.on('connection', (ws, req) => {
     return;
   }
   // Subscriber: catch up on the run so far, then receive live messages.
+  if (run.subs.size >= MAX_SUBS) return ws.close(4004, 'run is full');
   run.subs.add(ws);
   if (run.hello) ws.send(JSON.stringify(run.hello));
   for (const m of run.metrics) ws.send(JSON.stringify(m));

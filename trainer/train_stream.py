@@ -7,9 +7,10 @@ Every rollout it sends reward metrics; every few rollouts it sends
 Usage
   pip install mujoco stable-baselines3 gymnasium websockets
   python train_stream.py --model ../../vela/public/models/unitree_g1/scene.xml \
-      --relay ws://localhost:8080/ws/train --run g1-balance --key $RELAY_KEY
+      --relay ws://localhost:8080/ws/train --run g1-balance   # key from the RELAY_KEY env var
+Only load the saved *_vecnorm.pkl files you made yourself: pickle files can run code when loaded.
 """
-import argparse, asyncio, json, math, queue, threading, time
+import argparse, asyncio, json, math, os, queue, threading, time
 
 import gymnasium as gym
 import mujoco
@@ -118,7 +119,8 @@ class Streamer:
     """Sends JSON messages to the relay from a background thread; never blocks training."""
 
     def __init__(self, url, run, key):
-        self.q, self.url = queue.Queue(maxsize=200), f"{url}?role=pub&run={run}&key={key}"
+        # The key goes in a header, not the URL, so it stays out of server request logs. Use wss:// for remote relays.
+        self.q, self.url, self.key = queue.Queue(maxsize=200), f"{url}?role=pub&run={run}", key
         threading.Thread(target=lambda: asyncio.run(self._loop()), daemon=True).start()
 
     def send(self, msg):
@@ -130,7 +132,8 @@ class Streamer:
     async def _loop(self):
         while True:
             try:
-                async with websockets.connect(self.url, max_size=None) as ws:
+                hdr = "additional_headers" if int(websockets.__version__.split(".")[0]) >= 14 else "extra_headers"
+                async with websockets.connect(self.url, max_size=None, **{hdr: {"x-relay-key": self.key}}) as ws:
                     print("streaming to", self.url.split("?")[0])
                     while True:
                         try:
@@ -202,7 +205,7 @@ def main():
     p.add_argument("--model", required=True, help="path to VELA's unitree_g1/scene.xml")
     p.add_argument("--relay", default="ws://localhost:8080/ws/train")
     p.add_argument("--run", default="g1-balance")
-    p.add_argument("--key", default="dev")
+    p.add_argument("--key", default=os.environ.get("RELAY_KEY", ""), help="relay key (or set RELAY_KEY)")
     p.add_argument("--envs", type=int, default=8)
     p.add_argument("--steps", type=int, default=20_000_000)
     p.add_argument("--every", type=int, default=5, help="send replay + weights every N rollouts")

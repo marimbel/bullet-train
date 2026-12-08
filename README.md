@@ -25,7 +25,7 @@ node --env-file=.env server.js                    # http://localhost:8080
 # Trainer (Python 3.10+)
 cd trainer && pip install -r requirements.txt
 python train_stream.py --model ../../vela/public/models/unitree_g1/scene.xml \
-  --relay ws://localhost:8080/ws/train --run g1-balance --key change-me
+  --relay ws://localhost:8080/ws/train --run g1-balance   # reads RELAY_KEY from the environment
 
 # VELA with the patch
 cd vela && git apply ../bullet-train/vela-patch/live-training.patch && npm run dev
@@ -41,7 +41,7 @@ cd api
 gcloud secrets create anthropic-key --data-file=- <<< "sk-ant-..."
 gcloud run deploy bullet-train-api --source . --region us-west1 --allow-unauthenticated \
   --set-secrets ANTHROPIC_API_KEY=anthropic-key:latest \
-  --set-env-vars RELAY_KEY=$(openssl rand -hex 16),ALLOWED_ORIGINS=https://marimbel.github.io \
+  --set-env-vars RELAY_KEY=$(openssl rand -hex 16),ALLOWED_ORIGINS=https://marimbel.github.io,AI_CALLS_PER_DAY=500 \
   --timeout 3600 --max-instances 1
 ```
 
@@ -76,3 +76,10 @@ Observation (97 values, identical in Python and `trainBridge.js`): projected gra
 Notes
 - Training uses `scene.xml`; VELA runs the policy in `world.xml` (same robot plus props). Joints are matched by name, so the policy runs fine there; small physics differences between the two scenes can still show up.
 - Balance is a first task that trains on a CPU. For walking, move to GPU-parallel simulation (MuJoCo Playground / MJX or Isaac Lab) and keep the same message format.
+
+## Security notes
+
+- The relay refuses publishers until `RELAY_KEY` is set. Trainers send the key in the `x-relay-key` header; use `wss://` for any remote relay.
+- `PLANS_PER_HOUR` limits Claude calls per visitor and `AI_CALLS_PER_DAY` caps them for everyone. Also set a monthly spend limit in the Claude Console.
+- Only load `*_vecnorm.pkl` files you made yourself: pickle files can run code when loaded.
+- Policies received from the relay run in VELA's simulation only. Never forward them to a physical robot without a key you control and a safety stop.

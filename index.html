@@ -436,11 +436,18 @@ const money=x=>x===0?'$0':x<10?'$'+x.toFixed(2):'$'+Math.round(x).toLocaleString
 const hrs=h=>h<1?Math.max(1,Math.round(h*60))+' min':h<48?h.toFixed(h<10?1:0)+' h':(h/24).toFixed(1)+' days';
 const sci=x=>x.toExponential(1).replace('e+','×10^');
 const pick=s=>{const r={};for(const k of Object.keys(BASE))r[k]=s[k];return r};
+// Saved, imported and draft builds come from storage or pasted JSON: coerce every field to a known value.
+function clean(s){const o={...BASE,...(s&&typeof s==='object'?s:{})},one=(k,list)=>{if(!list.includes(o[k]))o[k]=BASE[k]};
+  if(!TASKS[o.dom])o.dom=BASE.dom;if(!TASKS[o.dom].some(t=>t[0]===o.task))o.task=TASKS[o.dom][0][0];
+  one('robot',['arm','bimanual','mobile','quad','humanoid']);one('tier',['starter','pro','work','cloud']);one('own',['none','rtx4060','rtx4070','rtx4090','rtx5090','mac']);
+  one('cgpu',Object.keys(CLOUD));one('lab',['labeled','unlabeled','pairs','demos','sim']);one('dep',['cloud','edge','robot']);one('pri',['quality','latency','cost']);
+  for(const k of ['size','len','bud','kwh','crate']){o[k]=+o[k];if(!isFinite(o[k])||o[k]<0)o[k]=BASE[k]}o.bud=Math.min(30000,Math.max(100,o.bud));o.len=Math.max(1,o.len);o.crate=Math.max(.01,o.crate);
+  for(const k of ['name','desc','goal'])o[k]=String(o[k]??'').slice(0,300);return pick(o)}
 
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let S={...EXAMPLES[0].s},curId=null,step=1;
-try{const d=JSON.parse(store.get('trainpath-draft')||'null');if(d&&d.s&&TASKS[d.s.dom]){S={...BASE,...d.s};curId=d.id||null;step=d.step||1}}catch(e){}
-let BUILDS=[];try{BUILDS=JSON.parse(store.get('trainpath-builds')||'[]').filter(b=>b&&b.s&&TASKS[b.s.dom])}catch(e){}
+try{const d=JSON.parse(store.get('trainpath-draft')||'null');if(d&&d.s){S=clean(d.s);curId=typeof d.id==='string'?d.id:null;step=Math.min(5,Math.max(1,+d.step||1))}}catch(e){}
+let BUILDS=[];try{BUILDS=JSON.parse(store.get('trainpath-builds')||'[]').filter(b=>b&&b.s&&typeof b.id==='string').map(b=>({id:b.id.slice(0,40),s:clean(b.s),savedAt:+b.savedAt||Date.now()}))}catch(e){}
 const saveBuilds=()=>store.set('trainpath-builds',JSON.stringify(BUILDS));
 function saveDraft(){store.set('trainpath-draft',JSON.stringify({s:S,id:curId,step}))}
 
@@ -742,7 +749,7 @@ $('dupB').addEventListener('click',()=>{read();curId=null;S.name=(S.name||'Build
 $('newB').addEventListener('click',()=>{S={...BASE,name:'',desc:'',goal:''};curId=null;fill();update();goStep(1);location.hash='#build';addMsg('assistant','New build. What do you want to make? Describe the robot or model, your data, and your budget.')});
 $('bkCopy').addEventListener('click',async()=>{const j=JSON.stringify(BUILDS);try{await navigator.clipboard.writeText(j);$('bkSt').textContent=`Copied ${BUILDS.length} builds.`}catch(e){$('bkIn').value=j;$('bkIn').select();$('bkSt').textContent='Select all in the box and copy.'}});
 $('bkImport').addEventListener('click',()=>{try{const a=JSON.parse($('bkIn').value);if(!Array.isArray(a))throw 0;let n=0;
-  for(const b of a)if(b&&b.s&&TASKS[b.s.dom]&&!BUILDS.some(x=>x.id===b.id)){BUILDS.push({id:String(b.id||'b'+Math.random().toString(36).slice(2)),s:{...BASE,...pick(b.s)},savedAt:+b.savedAt||Date.now()});n++}
+  for(const b of a.slice(0,500))if(b&&b.s&&!BUILDS.some(x=>x.id===String(b.id))){BUILDS.push({id:String(b.id||'b'+Math.random().toString(36).slice(2)).slice(0,40),s:clean(b.s),savedAt:+b.savedAt||Date.now()});n++}
   saveBuilds();libUI();$('bkSt').textContent=`Imported ${n} build${n===1?'':'s'}.`}catch(e){$('bkSt').textContent='That is not a Bullet-Train builds JSON.'}});
 
 // ---------- Chat: talk through the build; the AI can change fields ----------
