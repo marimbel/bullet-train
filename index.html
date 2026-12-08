@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bullet-Train</title>
+<meta name="claude:search" content="Bullet-Train, an end-to-end workspace for planning AI and robot training builds. You chat with an AI and step through goal, data, hardware, training and deployment to get a training plan, a recommended home or cloud hardware rig with GPUs, robot kits, cameras and controllers, and a cost estimate; save builds, filter example builds, browse models and papers by field and method, search papers by author, and read the latest AI news in a RAG feed. Dark plum three-column layout with a builds library, guided steps and a parts list, like a lab notebook crossed with a PC part picker.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise, calm lab workspace for building robots and models
+   IDEA: a lab notebook crossed with a parts picker: builds on the left, guided steps and chat in the middle, the rig on the right
+   PICTURE: the live build itself: steps, chat and a priced parts list with a budget meter
+   COLOUR and TYPE: plum-black ground, white text, light lime accent, purple highlights for selection; Inter Tight 300 + Inter
+   LAYOUT: three columns above 1100px; below, the middle column first, then rig, then builds */
+:root{color-scheme:dark;--bg:#1a0f1f;--pan:#22142a;--pan2:#1f1226;--ln:#3b2944;--ink:#fff;--mu:#c6b6d2;--lime:#c6f36b;--pur:#b794ff;--dusk:#8f7aa8;--warn:#ffb35c;--sel:#33215a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.kpi b{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.1;text-wrap:balance;margin:0}
+a{color:var(--lime)}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-size:14px;color:var(--lime)}html{scroll-padding-top:70px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:12px max(2vw,14px);border-bottom:1px solid var(--ln)}
+.logo{font:600 22px "Inter Tight",Inter,sans-serif;letter-spacing:-.01em}
+.tabs{display:flex;gap:4px;flex:1 1 auto}
+.tabs a{padding:10px 14px;min-height:44px;border-radius:8px;text-decoration:none;color:var(--mu);font-weight:500;white-space:nowrap}
+.tabs a[aria-current=page]{background:#2d1d4d;color:var(--ink);box-shadow:inset 0 -2px 0 var(--pur)}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--lime);background:transparent;color:var(--lime);cursor:pointer;font-weight:600}
+.btn:hover{background:var(--lime);color:#1a0f1f}.btn.fill{background:var(--lime);color:#1a0f1f}.btn.fill:hover{background:#dcfb9a}
+.btn:disabled{opacity:.5;cursor:default}
+.sm{min-height:36px;padding:4px 12px;font-size:13px}
+.conn{border-bottom:1px solid var(--ln);padding:8px max(2vw,14px);font-size:14px}
+.conn summary{cursor:pointer;color:var(--mu);min-height:28px}.conn summary b{color:var(--ink);font-weight:500}
+.conn .row{margin-top:10px;max-width:640px;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dusk);margin-inline-end:6px}.dot.on{background:#7be3a4}
+label,legend{font-size:14px;color:var(--mu);font-weight:500;padding:0}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;background:var(--pan);border:1px solid var(--ln);border-radius:8px;font-size:16px}
+textarea{min-height:80px;resize:vertical}
+input[type=range]{padding:0;accent-color:var(--lime);background:none;border:0}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.row>div{display:grid;gap:8px;align-content:start}
+.hint{font-size:13px;color:var(--mu);margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:42px;padding:6px 14px;border-radius:8px;border:1px solid var(--ln);background:var(--pan);cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--lime);color:#1a0f1f;border-color:var(--lime);font-weight:600}
+</style>
+<header class="top">
+  <div class="logo">Bullet-Train</div>
+  <nav class="tabs scroll" aria-label="Views"><a href="#build">Build</a><a href="#explore">Explore</a><a href="#papers">Papers &amp; authors</a><a href="#research">Research</a><a href="#rag">RAG</a><a href="#live">Live training</a></nav>
+  <button class="btn fill" id="newB" type="button">New build</button>
+</header>
+<details class="conn" id="connBox"><summary><span class="dot" id="connDot"></span><b id="connLabel">Backend not connected</b> · live search, AI chat and training streams use your Bullet-Train API</summary>
+  <div class="row"><div><label for="apiUrl">Bullet-Train API URL</label><input id="apiUrl" placeholder="https://bullet-train-api-xxxxx.run.app" inputmode="url"></div><button class="btn" id="apiSave" type="button">Save</button></div>
+</details>
+
+<style>
+.ws{display:flex;flex-wrap:wrap;max-width:1600px;margin:0 auto}
+.lib{flex:1 1 280px;max-width:330px;border-right:1px solid var(--ln);padding:18px;display:flex;flex-direction:column;gap:12px}
+.mid{flex:999 1 520px;padding:18px clamp(14px,2vw,28px);display:flex;flex-direction:column;gap:16px}
+.rigp{flex:1 1 330px;max-width:390px;border-left:1px solid var(--ln);background:var(--pan2);padding:18px;display:flex;flex-direction:column;gap:12px}
+@media(max-width:1100px){.lib,.rigp{max-width:none;border:0;border-top:1px solid var(--ln)}.mid{order:1;flex-basis:100%}.rigp{order:2}.lib{order:3}}
+.lib h2,.rigp h2{font:500 20px "Inter Tight",Inter,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:4px 12px;border-radius:18px;border:1px solid var(--ln);background:transparent;cursor:pointer;font-size:13px;font-weight:500}
+.chip[aria-pressed=true]{border-color:var(--pur);background:var(--sel);color:#e3d4ff}
+.grp{font-size:12px;color:var(--mu);margin-top:4px}
+.bl{display:grid;gap:8px}
+.bi{position:relative;display:grid}
+.bi>button.open{text-align:left;padding:11px 12px;padding-inline-end:44px;border-radius:10px;border:1px solid var(--ln);background:var(--pan);cursor:pointer;display:grid;gap:2px}
+.bi.ex>button.open{background:transparent;border-style:dashed}
+.bi.cur>button.open{border-color:var(--pur);background:#2d1d4d}
+.bi b{font-weight:600}.bi span{font-size:13px;color:var(--mu)}.bi small{font-size:12px;color:var(--dusk)}
+.bi .del{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:8px;border:0;background:transparent;color:var(--mu);cursor:pointer;font-size:18px}
+.bi .del:hover{background:var(--ln);color:var(--ink)}
+.empty{font-size:13px;color:var(--mu);border:1px dashed var(--ln);border-radius:10px;padding:12px}
+.lib details summary{cursor:pointer;font-size:13px;color:var(--mu);min-height:32px}
+</style>
+<main id="v-build" data-view="build" class="ws">
+<aside class="lib" aria-label="Builds library">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>Builds</h2><span class="hint" id="libCount"></span></div>
+  <div><label for="bSearch">Search builds</label><input id="bSearch" type="search" placeholder="robot, GPU, method…" style="margin-top:6px"></div>
+  <div class="chips" id="fDom" aria-label="Filter by domain"></div>
+  <div class="chips" id="fWhere" aria-label="Filter by where it trains"></div>
+  <div class="chips" id="fBud" aria-label="Filter by budget"></div>
+  <div class="grp">Your builds</div>
+  <div class="bl" id="savedList"></div>
+  <div class="grp">Example builds</div>
+  <div class="bl" id="exList"></div>
+  <details><summary>Back up or move your builds</summary>
+    <div style="display:grid;gap:8px;margin-top:8px">
+      <button class="btn sm" id="bkCopy" type="button">Copy builds as JSON</button>
+      <label for="bkIn">Paste builds JSON to import</label><textarea id="bkIn"></textarea>
+      <button class="btn sm" id="bkImport" type="button">Import</button><p class="hint" id="bkSt"></p>
+    </div></details>
+</aside>
+
+<style>
+.ttl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ttl input{flex:1 1 280px;font:300 clamp(26px,3vw,34px)/1.1 "Inter Tight",Inter,sans-serif;background:transparent;border:1px solid transparent;padding:4px 8px;margin-inline-start:-8px}
+.ttl input:hover,.ttl input:focus{border-color:var(--ln)}
+.steps{list-style:none;margin:0;padding:0;display:flex;gap:6px;overflow-x:auto}
+.steps button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border-radius:10px;border:1px solid var(--ln);background:transparent;cursor:pointer;white-space:nowrap;color:var(--mu)}
+.steps button i{font-style:normal;width:24px;height:24px;border-radius:12px;border:1px solid var(--dusk);display:grid;place-items:center;font-size:12px}
+.steps button.done i{background:var(--dusk);border-color:var(--dusk);color:#1a0f1f}
+.steps button[aria-current=step]{border-color:var(--pur);color:var(--ink);background:#2d1d4d}
+.steps button[aria-current=step] i{border-color:var(--pur);color:var(--pur);background:transparent}
+.panel{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:clamp(14px,2vw,20px);display:grid;gap:14px}
+[data-step][hidden],[data-view][hidden]{display:none}
+.nav2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tier{text-align:left;border:1px solid var(--ln);border-radius:12px;background:var(--bg);padding:14px;cursor:pointer;display:grid;gap:4px;align-content:start}
+.tier[aria-pressed=true]{border:2px solid var(--pur);padding:13px;background:#241640}
+.tier b{font:500 17px "Inter Tight",Inter,sans-serif}.tier .p{font:300 28px/1 "Inter Tight",Inter,sans-serif;white-space:nowrap}
+.tier span{font-size:13px;color:var(--mu)}
+</style>
+<section class="mid">
+  <div class="ttl"><label for="bName" class="vh">Build name</label><input id="bName"><span class="hint" id="saveSt"></span><button class="btn sm" id="dupB" type="button">Duplicate</button><button class="btn fill sm" id="saveB" type="button">Save build</button></div>
+  <ol class="steps" id="steps" aria-label="Build steps"></ol>
+
+  <div class="panel" data-step="1">
+    <fieldset><legend>Domain</legend><div class="seg" id="dom"></div></fieldset>
+    <fieldset id="robotF"><legend>Robot type</legend><div class="seg" id="robot"></div></fieldset>
+    <fieldset><label for="task">Task</label><select id="task"></select></fieldset>
+    <fieldset><label for="desc">What should it do?</label><textarea id="desc"></textarea></fieldset>
+    <fieldset><label for="goal">Outcome you want</label><input id="goal"></fieldset>
+    <fieldset><label for="pri">Optimize for</label><select id="pri"><option value="quality">Best results</option><option value="latency">Fastest inference</option><option value="cost">Lowest cost</option></select>
+      <p class="hint">Recommendations weigh accuracy, speed, training method, hardware and cost together; this tips the balance.</p></fieldset>
+  </div>
+  <div class="panel" data-step="2" hidden>
+    <fieldset><label for="lab">Training material</label><select id="lab">
+      <option value="labeled">Labeled examples</option><option value="unlabeled">Unlabeled / raw data</option>
+      <option value="pairs">Preference pairs (chosen vs rejected)</option><option value="demos">Teleop demonstrations</option>
+      <option value="sim">Simulator only, no data yet</option></select></fieldset>
+    <div class="row"><div><label for="size" id="sizeL">Amount</label><input id="size" type="number" min="0" inputmode="numeric"></div>
+      <div><label for="len" id="lenL">Length</label><input id="len" type="number" min="1" inputmode="numeric"></div></div>
+    <p class="hint" id="dataHint"></p>
+  </div>
+  <div class="panel" data-step="3" hidden>
+    <fieldset><legend>Where you'll train</legend><div class="tiers" id="tiers"></div></fieldset>
+    <div class="row"><div><label for="own">GPU you already own</label><select id="own"></select></div>
+      <div><label for="kwh">Electricity, $ per kWh</label><input id="kwh" type="number" step="0.01" min="0" inputmode="decimal"></div></div>
+    <fieldset><label for="budR">Total budget: <b id="budV" style="color:var(--ink)"></b></label><input id="budR" type="range" min="0" max="100" step="1"></fieldset>
+    <div class="row" id="cloudRow"><div><label for="cgpu">Cloud GPU</label><select id="cgpu"></select></div>
+      <div><label for="crate">Cloud $ per GPU-hour</label><input id="crate" type="number" step="0.01" min="0.01" inputmode="decimal"></div></div>
+    <p class="hint">Prices are samples from December 2026 and change weekly. GPU street prices are far above launch prices right now.</p>
+  </div>
+  <div data-step="4" hidden style="display:grid;gap:22px">
+<style>
+.out{display:grid;gap:22px;align-content:start}
+.sum{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:clamp(18px,3vw,28px);display:grid;gap:16px}
+.sum h2{font-size:clamp(26px,3.6vw,38px)}.sum p{margin:0;color:var(--mu)}
+.kpis{display:flex;flex-wrap:wrap;gap:14px 36px}
+.kpi b{display:block;font-size:clamp(34px,6vw,52px);white-space:nowrap}.kpi span{font-size:13px;color:var(--mu)}
+.meter{height:10px;border-radius:5px;background:var(--ln);overflow:hidden}.meter i{display:block;height:100%;background:var(--lime);transition:width .4s}
+.meter.over i{background:var(--warn)}.status{font-size:14px}
+.nav{display:flex;gap:6px;padding:8px 0;background:var(--bg)}
+@media(min-width:901px){.nav{position:sticky;top:0;z-index:2}}
+.nav a{padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--mu);font-size:14px;border:1px solid var(--ln);white-space:nowrap}
+.nav a:hover{color:var(--lime);border-color:var(--lime)}
+.sec{display:grid;gap:12px;border-top:1px solid var(--ln);padding-top:18px}
+.sec h3{font:500 22px/1.2 "Inter Tight",Inter,sans-serif;margin:0}
+.sec ol,.sec ul{margin:0;padding-inline-start:1.3em;display:grid;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.card{border:1px solid var(--ln);border-radius:10px;padding:14px;display:grid;gap:4px;align-content:start;background:var(--pan)}
+.card b{font-weight:600}.card span{font-size:14px;color:var(--mu)}.card a{font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:500;font-size:13px}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.src li{display:flex;gap:10px;align-items:baseline}.src small{color:var(--dusk);flex:none;font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--lime);background:transparent;color:var(--lime);cursor:pointer;font-weight:600}
+.btn:hover{background:var(--lime);color:#1a0f1f}
+#md{display:none;min-height:200px;font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mu)}.stack td:empty{display:none}}
+</style><style>
+[data-view]{display:grid;gap:22px;align-content:start}[data-view][hidden]{display:none}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border:1px solid var(--ln);border-radius:20px;font-size:14px;color:var(--ink);cursor:pointer}
+.chips input{width:auto;min-height:0;accent-color:var(--lime)}
+.grp2 h4{margin:6px 0 8px;font:500 18px/1.2 "Inter Tight",Inter,sans-serif}
+.res{display:grid;gap:8px}.it{border:1px solid var(--ln);border-radius:10px;padding:12px 14px;background:var(--pan);display:grid;gap:4px}
+.it a.t{font-weight:600;text-decoration:none}.it a.t:hover{text-decoration:underline}
+.it .m{font-size:13px;color:var(--dusk)}.it p{margin:0;font-size:14px;color:var(--mu)}
+.it .take{font-size:14px;color:var(--ink);border-inline-start:2px solid var(--lime);padding-inline-start:10px}
+.sm{min-height:36px;padding:4px 12px;font-size:13px;justify-self:start}
+.note{font-size:14px;color:var(--warn);margin:0}
+.md{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:clamp(16px,3vw,26px);min-height:120px}
+.md h2,.md h3{font:500 22px/1.2 "Inter Tight",Inter,sans-serif;margin:18px 0 8px}.md h2:first-child,.md h3:first-child{margin-top:0}
+.md p{margin:0 0 10px}.md ul,.md ol{margin:0 0 10px;padding-inline-start:1.3em}.md table{margin:6px 0 12px}
+.est{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end}
+.duo{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.panel{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:18px;display:grid;gap:12px;align-content:start}
+.panel h3{font:500 22px/1.2 "Inter Tight",Inter,sans-serif;margin:0}
+.cv{position:relative;width:100%;height:150px}.cv canvas{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:flex;flex-wrap:wrap;gap:8px 24px}.stats div{font-size:13px;color:var(--mu)}.stats b{display:block;font:300 26px/1.1 "Inter Tight",Inter,sans-serif;color:var(--ink);white-space:nowrap}
+pre{background:#120a16;border:1px solid var(--ln);border-radius:8px;padding:12px;font-size:13px;margin:0}
+</style>
+<div class="sum" id="sum"></div>
+<nav class="nav scroll" aria-label="Plan sections">
+  <a href="#strategy">Strategy</a><a href="#models">Models</a><a href="#recipe">Recipe</a><a href="#cost">Cost</a><a href="#stack">Stack</a><a href="#papers">Papers</a><a href="#code">Code</a><a href="#risks">Watch-outs</a>
+</nav>
+<div id="plan" class="out"></div>
+<section class="sec"><h3>AI-written plan</h3>
+  <div class="tools"><button class="btn" id="aiGo" type="button">Generate plan with Claude</button><span class="hint" id="aiSt">Uses this build, the rule-based plan above and your latest research results as evidence.</span></div>
+  <div class="md" id="aiOut"><p class="hint">The plan streams here. It cites only papers, models and repos that were actually retrieved.</p></div>
+</section>
+  </div>
+  <div class="panel" data-step="5" hidden>
+    <div class="row"><div><label for="dep">Runs on</label><select id="dep"><option value="cloud">Cloud server</option><option value="edge">Edge device</option><option value="robot">Robot onboard</option></select></div>
+      <div></div></div>
+    <div id="deployOut"></div>
+    <div class="tools" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button class="btn" id="copy" type="button">Copy plan as Markdown</button><span class="hint" id="copied"></span></div>
+    <textarea id="md" readonly aria-label="Plan as Markdown" style="display:none;min-height:200px;font-size:13px"></textarea>
+  </div>
+  <div class="nav2"><button class="btn" id="prevS" type="button">Back</button><button class="btn fill" id="nextS" type="button">Next</button></div>
+
+<style>
+.chat{background:var(--pan);border:1px solid var(--ln);border-radius:14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+.chat h2{font:500 20px "Inter Tight",Inter,sans-serif;padding:14px 16px 0}
+.msgs{display:flex;flex-direction:column;gap:12px;padding:14px 16px;max-height:420px;min-height:160px;overflow-y:auto}
+.msg{max-width:min(620px,92%);font-size:15px}.msg p{margin:0 0 8px}.msg p:last-child{margin:0}.msg ul,.msg ol{margin:0 0 8px;padding-inline-start:1.2em}
+.msg.user{align-self:flex-end;background:var(--sel);border-radius:14px 14px 4px 14px;padding:10px 14px;white-space:pre-wrap}
+.msg.assistant{align-self:flex-start}
+.upd{margin-top:8px;font-size:13px;color:var(--pur)}
+#sugg{padding:0 16px 10px}
+.cf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--ln)}
+.cf input{border:0;background:transparent}
+</style>
+<section class="chat" aria-label="Build assistant">
+  <h2>Talk it through</h2>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="chips" id="sugg"></div>
+  <form class="cf" id="chatF"><label for="chatIn" class="vh">Message the build assistant</label><input id="chatIn" placeholder="Describe what you want to build, or ask about the rig…" autocomplete="off"><button class="btn fill" id="chatGo" type="submit">Send</button></form>
+</section>
+</section>
+
+<style>
+.bomr{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.bomr .role{font-size:12px;color:var(--mu)}.bomr .pr{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.tot{display:flex;justify-content:space-between;align-items:baseline}.tot b{font:300 34px/1 "Inter Tight",Inter,sans-serif;white-space:nowrap}
+.meter{height:10px;border-radius:5px;background:var(--ln);overflow:hidden}.meter i{display:block;height:100%;background:var(--lime);transition:width .4s}.meter.over i{background:var(--warn)}
+#rigSeg button{flex:1 1 0;padding:6px 8px}
+.dl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.dl li{display:grid;gap:2px}.dl b{font-weight:600}.dl span{color:var(--mu);font-size:15px}
+.rnote{font-size:13px;color:var(--warn);margin:0}
+</style>
+<aside class="rigp" aria-label="Recommended rig">
+  <h2>Recommended rig</h2>
+  <div class="seg" id="rigSeg" aria-label="Rig tier"></div>
+  <div id="bom"></div>
+  <div class="tot"><span class="hint" style="font-size:15px">New hardware</span><b id="rigTotal"></b></div>
+  <div class="meter" id="rigMeter" role="img" aria-label="Share of budget"><i></i></div>
+  <p class="hint" id="rigBud"></p>
+  <p class="hint" id="rigTrain"></p>
+  <p class="rnote" id="rigNote" hidden></p>
+  <p class="hint" style="color:var(--dusk)">Sample prices, December 2026. “check” means price it yourself before buying.</p>
+</aside>
+</main>
+
+<style>.vw{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(3vw,14px);display:grid;gap:18px}</style>
+<style>
+.exw{display:flex;flex-wrap:wrap;max-width:1500px;margin:0 auto}
+.tree{flex:1 1 240px;max-width:280px;padding:20px 16px;border-right:1px solid var(--ln);display:flex;flex-direction:column;gap:2px;align-self:flex-start}
+@media(min-width:901px){.tree{position:sticky;top:0;max-height:100vh;overflow-y:auto}}
+@media(max-width:900px){.tree{max-width:none;border:0;border-bottom:1px solid var(--ln);flex-direction:row;flex-wrap:wrap;gap:6px}.tg{display:contents}}
+.tree a{display:block;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--mu);font-size:15px;min-height:40px}
+.tree a.td{color:var(--ink);font-weight:500}.tree a.ts{padding-inline-start:22px;font-size:14px}
+.tree a:hover{background:var(--pan)}.tree a[aria-current=page]{background:var(--sel);color:#e3d4ff;box-shadow:inset 2px 0 0 var(--pur)}
+.exm{flex:999 1 560px;padding:clamp(18px,3vw,36px);display:grid;gap:18px;align-content:start}
+.exm h1{font-size:clamp(30px,3.6vw,44px)}.lead{margin:0;color:var(--mu);max-width:70ch;font-size:17px}
+.crumb{font-size:14px;color:var(--mu)}.crumb a{color:var(--pur)}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.dc{display:grid;gap:6px;align-content:start;padding:16px;border:1px solid var(--ln);border-radius:12px;background:var(--pan);text-decoration:none;color:var(--ink)}
+.dc:hover{border-color:var(--pur)}.dc b{font:500 19px "Inter Tight",Inter,sans-serif}.dc span{color:var(--mu);font-size:14px}.dc small{color:var(--lime);font-size:13px}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.mc{border:1px solid var(--ln);border-radius:14px;background:var(--pan);padding:16px;display:grid;gap:10px;align-content:start}
+.mc header{display:grid;gap:2px}.mc h2{font:500 21px "Inter Tight",Inter,sans-serif}.org{font-size:13px;color:var(--pur)}
+.note2{margin:0;font-size:14px;color:var(--mu)}
+.pl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.pr{display:grid;gap:3px}.pr .t,.it .t{font-weight:600;text-decoration:none}.pr .t:hover,.it .t:hover{text-decoration:underline}
+.pr .m{font-size:13px;color:var(--dusk)}
+.aus{display:flex;flex-wrap:wrap;gap:4px}
+.au{min-height:30px;padding:2px 10px;border-radius:15px;border:1px solid var(--ln);background:transparent;cursor:pointer;font-size:13px;color:var(--mu)}
+.au:hover{border-color:var(--pur);color:#e3d4ff}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.pw{display:flex;flex-wrap:wrap;gap:20px}
+.authc{flex:1 1 240px;max-width:300px;display:grid;gap:8px;align-content:start}
+.resc{flex:999 1 480px;display:grid;gap:10px;align-content:start}
+.ar{display:flex;justify-content:space-between;gap:8px;min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid transparent;background:transparent;cursor:pointer;text-align:left;font-size:14px}
+.ar:hover{background:var(--pan)}.ar[aria-pressed=true]{background:var(--sel);border-color:var(--pur)}.ar b{color:var(--lime);font-weight:500}
+.authl{display:grid;gap:2px;max-height:560px;overflow-y:auto}
+.tps{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}.tps a{color:var(--pur)}
+.pctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.pctl>div{flex:1 1 260px}
+</style>
+<main data-view="explore" class="exw" hidden><nav class="tree" id="exTree" aria-label="Topics"></nav><section class="exm" id="exMain"></section></main>
+<main class="vw" data-view="papers" hidden>
+  <div><h1 style="font-size:clamp(28px,3.4vw,38px)">Papers and authors</h1><p class="hint" style="font-size:15px;margin-top:6px">Search the index by title, author, method or model. Lead authors are listed; full author lists are on arXiv.</p></div>
+  <div class="pctl"><div><label for="pq">Search papers</label><input id="pq" type="search" placeholder="diffusion, Chelsea Finn, VLA, 2024…" style="margin-top:6px"></div>
+    <div style="flex:0 1 200px"><label for="pSort">Sort</label><select id="pSort" style="margin-top:6px"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="title">Title A–Z</option></select></div></div>
+  <div class="chips" id="pDom" aria-label="Filter by field"></div>
+  <div class="pw">
+    <aside class="authc"><label for="aq">Authors</label><input id="aq" type="search" placeholder="Filter authors"><div class="authl" id="authList"></div>
+      <button class="btn sm" id="liveAuth" type="button" hidden>Search all of Semantic Scholar</button><div id="liveOut"></div></aside>
+    <section class="resc"><div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center"><span class="hint" id="pCount"></span><span id="pAuth" class="hint" hidden></span></div><div id="pRes" class="res"></div></section>
+  </div>
+</main>
+<main class="vw" data-view="research" hidden><h1 style="font-size:clamp(28px,3.4vw,38px)">Research</h1><div style="display:grid;gap:18px">
+  <form class="q" id="rq"><input id="rqText" aria-label="Search query"><button class="btn" type="submit">Search</button></form>
+  <div class="chips" id="srcs" aria-label="Sources"></div>
+  <div class="row" style="grid-template-columns:minmax(0,220px)"><div><label for="rqCat">arXiv category</label><select id="rqCat"><option value="">Any</option><option value="cs.LG">cs.LG Machine learning</option><option value="cs.RO">cs.RO Robotics</option><option value="cs.CV">cs.CV Vision</option><option value="cs.CL">cs.CL Language</option><option value="cs.AI">cs.AI</option></select></div></div>
+  <p class="note" id="rqNote" hidden></p>
+  <div id="rqOut" class="out"></div>
+</div>
+</main>
+<style>
+.rag-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.feat .it{background:#2d1d4d;border-color:var(--lime)}
+.tog{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink)}.tog input{width:22px;min-height:22px;accent-color:var(--lime)}
+</style>
+<main class="vw" data-view="rag" hidden>
+  <div><h1 style="font-size:clamp(28px,3.4vw,38px)">RAG · latest news</h1>
+  <p class="hint" style="font-size:15px;margin-top:6px">New papers, model releases, repos and discussions. Turn on “Use in chat” and the build assistant reads the top items before it answers.</p></div>
+  <div class="rag-top"><div class="chips" id="ragTopics" aria-label="News topic"></div>
+    <label class="tog"><input type="checkbox" id="ragUse" checked>Use in chat</label>
+    <button class="btn sm" id="ragRefresh" type="button">Refresh</button></div>
+  <section class="sec"><h3>Featured</h3><div class="feat" id="ragFeat"></div></section>
+  <p class="note" id="ragNote" hidden></p>
+  <div id="ragOut" class="out"></div>
+</main>
+<main class="vw" data-view="live" hidden><h1 style="font-size:clamp(28px,3.4vw,38px)">Live training</h1><div>
+  <div class="duo">
+    <section class="panel"><h3>Train here: cart-pole</h3>
+      <p class="hint" style="margin:0">A real training loop running in your browser: the cross-entropy method evolves a linear policy until the pole stays up for 500 steps.</p>
+      <div class="cv"><canvas id="cp"></canvas></div>
+      <div class="cv" style="height:110px"><canvas id="cpChart" aria-label="Reward per generation"></canvas></div>
+      <div class="stats"><div><b id="cpGen">0</b>generation</div><div><b id="cpBest">0</b>best reward</div><div><b id="cpMean">0</b>mean reward</div></div>
+      <div class="tools"><button class="btn" id="cpGo" type="button">Start training</button><button class="btn" id="cpReset" type="button">Reset</button></div>
+    </section>
+    <section class="panel"><h3>Stream a real run to VELA</h3>
+      <p class="hint" style="margin:0">Connect to the relay to watch a G1 policy train: reward curve here, the robot itself in VELA.</p>
+      <div class="row"><div><label for="wsUrl">Relay</label><input id="wsUrl"></div><div><label for="wsRun">Run</label><input id="wsRun" value="g1-balance"></div></div>
+      <div class="tools"><button class="btn" id="wsGo" type="button">Connect</button><span class="hint" id="wsSt">offline</span></div>
+      <div class="cv" style="height:110px"><canvas id="runChart" aria-label="Training reward"></canvas></div>
+      <div class="stats"><div><b id="runStep">0</b>env steps</div><div><b id="runRew">0</b>reward</div><div><b id="runUp">0 s</b>stays up (of 10)</div></div>
+      <a href="https://marimbel.github.io/vela/">Open VELA → Simulation → Live training</a>
+      <pre id="cmd">python trainer/train_stream.py \
+  --model vela/public/models/unitree_g1/scene.xml \
+  --relay ws://localhost:8080/ws/train --run g1-balance --key dev</pre>
+    </section>
+  </div>
+</div></main>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ax=id=>'https://arxiv.org/abs/'+id, gh=r=>'https://github.com/'+r, hf=q=>'https://huggingface.co/models?search='+encodeURIComponent(q);
+
+// Cloud GPUs (rate = $/GPU-hour) and home GPUs (rate = electricity, computed). tf = dense bf16 TFLOPS, rough for consumer cards.
+const CLOUD={h100:{n:'H100 80GB (cloud)',tf:989,rate:2.49,mem:80,rtx:false},a100:{n:'A100 80GB (cloud)',tf:312,rate:1.39,mem:80,rtx:false},l40s:{n:'L40S 48GB (cloud)',tf:362,rate:0.99,mem:48,rtx:true},l4:{n:'L4 24GB (cloud)',tf:121,rate:0.55,mem:24,rtx:true}};
+const HOME={rtx4060:{n:'RTX 4060 8 GB',tf:44,mem:8,w:115,rtx:true},rtx4070:{n:'RTX 4070 12 GB',tf:58,mem:12,w:200,rtx:true},rtx5060ti:{n:'RTX 5060 Ti 16 GB',tf:47,mem:16,w:180,price:379,rtx:true},rtx5070ti:{n:'RTX 5070 Ti 16 GB',tf:88,mem:16,w:300,price:729,rtx:true},rtx4090:{n:'RTX 4090 24 GB',tf:165,mem:24,w:450,rtx:true},rtx5090:{n:'RTX 5090 32 GB',tf:209,mem:32,w:575,price:4800,rtx:true},spark:{n:'DGX Spark, 128 GB unified',tf:125,mem:120,w:240,price:4699},mac:{n:'Apple silicon Mac',tf:30,mem:32,w:100}};
+const GPUS={...CLOUD,...HOME};
+const OWN=[['none','None / laptop without NVIDIA GPU'],['rtx4060','RTX 4060 8 GB'],['rtx4070','RTX 4070 12 GB'],['rtx4090','RTX 4090 24 GB'],['rtx5090','RTX 5090 32 GB'],['mac','Apple silicon Mac']];
+
+const DOMS=[['llm','Language (LLM)'],['vision','Vision'],['robot','Robotics'],['mm','Vision-language']];
+const TASKS={llm:[['chat','Chat assistant / instruction following'],['domain','Domain adaptation (legal, medical, code)'],['reason','Reasoning with checkable answers'],['rag','Q&A over your documents'],['classify','Text classification / extraction']],
+ vision:[['det','Object detection'],['cls','Image classification'],['seg','Segmentation'],['openvocab','Open-vocabulary detection'],['anomaly','Defect / anomaly detection']],
+ robot:[['manip','Manipulation from teleop demos'],['lang','Language-conditioned multi-task manipulation'],['loco','Locomotion / whole-body control'],['nav','Visual navigation']],
+ mm:[['vqa','Document and visual Q&A'],['caption','Captioning and grounding']]};
+const UNIT={llm:['Examples','Tokens per example',600,'labeled'],vision:['Images','Image size (px)',640,'labeled'],robot:['Episodes','Steps per episode',400,'demos'],mm:['Image-text pairs','Tokens per example',1500,'labeled']};
+
+const PAPERS={lora:['LoRA: Low-Rank Adaptation of Large Language Models',2021,'2106.09685'],qlora:['QLoRA: Efficient Finetuning of Quantized LLMs',2023,'2305.14314'],dpo:['Direct Preference Optimization',2023,'2305.18290'],rlhf:['Training language models to follow instructions with human feedback',2022,'2203.02155'],grpo:['DeepSeekMath (introduces GRPO)',2024,'2402.03300'],chin:['Training Compute-Optimal LLMs (Chinchilla)',2022,'2203.15556'],rag:['Retrieval-Augmented Generation',2020,'2005.11401'],sbert:['Sentence-BERT',2019,'1908.10084'],modernbert:['ModernBERT',2024,'2412.13663'],kd:['Distilling the Knowledge in a Neural Network',2015,'1503.02531'],adamw:['Decoupled Weight Decay Regularization (AdamW)',2017,'1711.05101'],zero:['ZeRO: Memory Optimizations for Training',2019,'1910.02054'],flash:['FlashAttention',2022,'2205.14135'],
+vit:['An Image is Worth 16x16 Words (ViT)',2020,'2010.11929'],dino:['DINOv2: Robust Visual Features without Supervision',2023,'2304.07193'],clip:['Learning Transferable Visual Models (CLIP)',2021,'2103.00020'],sam:['Segment Anything',2023,'2304.02643'],sam2:['SAM 2: Segment Anything in Images and Videos',2024,'2408.00714'],detr:['End-to-End Object Detection with Transformers (DETR)',2020,'2005.12872'],rtdetr:['DETRs Beat YOLOs on Real-time Object Detection',2023,'2304.08069'],gdino:['Grounding DINO',2023,'2303.05499'],focal:['Focal Loss for Dense Object Detection',2017,'1708.02002'],patch:['Towards Total Recall in Industrial Anomaly Detection (PatchCore)',2021,'2106.08265'],
+llava:['Visual Instruction Tuning (LLaVA)',2023,'2304.08485'],florence:['Florence-2: A Unified Representation for Vision Tasks',2023,'2311.06242'],
+act:['Learning Fine-Grained Bimanual Manipulation (ACT / ALOHA)',2023,'2304.13705'],dp:['Diffusion Policy',2023,'2303.04137'],pi0:['π0: A Vision-Language-Action Flow Model',2024,'2410.24164'],openvla:['OpenVLA',2024,'2406.09246'],smolvla:['SmolVLA',2025,'2506.01844'],octo:['Octo: An Open-Source Generalist Robot Policy',2024,'2405.12213'],oxe:['Open X-Embodiment',2023,'2310.08864'],rt2:['RT-2',2023,'2307.15818'],gr00t:['GR00T N1',2025,'2503.14734'],lingbot:['A Pragmatic VLA Foundation Model (LingBot-VLA)',2026,'2601.18692'],xiaomi:['Xiaomi-Robotics-0',2026,'2602.12684'],foundry:['VLA Foundry',2026,'2604.19728'],
+ppo:['Proximal Policy Optimization',2017,'1707.06347'],sac:['Soft Actor-Critic',2018,'1801.01290'],dr:['Domain Randomization for Sim-to-Real Transfer',2017,'1703.06907'],legged:['Learning to Walk in Minutes Using Massively Parallel Deep RL',2021,'2109.11978'],dreamer:['DreamerV3',2023,'2301.04104'],vint:['ViNT: A Foundation Model for Visual Navigation',2023,'2306.14846'],nomad:['NoMaD: Goal Masked Diffusion Policies',2023,'2310.07896']};
+const REPOS={tf:['huggingface/transformers','Models and Trainer'],peft:['huggingface/peft','LoRA / QLoRA adapters'],trl:['huggingface/trl','SFT, DPO, GRPO trainers'],unsloth:['unslothai/unsloth','Fast low-memory fine-tuning on one GPU'],axolotl:['axolotl-ai-cloud/axolotl','Config-driven multi-GPU fine-tuning'],lf:['hiyouga/LLaMA-Factory','Fine-tuning with a web UI'],verl:['volcengine/verl','RL for LLMs at scale'],vllm:['vllm-project/vllm','Fast inference and RL rollouts'],st:['UKPLab/sentence-transformers','Train embedding and reranker models'],ds:['microsoft/DeepSpeed','ZeRO sharding for big models'],
+ultra:['ultralytics/ultralytics','YOLO train, val, export'],rtdetr:['lyuwenyu/RT-DETR','Apache-2.0 real-time DETR'],dinov2:['facebookresearch/dinov2','Self-supervised ViT backbones'],sam2:['facebookresearch/sam2','Promptable segmentation for labeling'],gdino:['IDEA-Research/GroundingDINO','Text-prompted detection'],timm:['huggingface/pytorch-image-models','Pretrained backbones (timm)'],anomalib:['openvinotoolkit/anomalib','PatchCore and other anomaly models'],cvat:['cvat-ai/cvat','Annotation tool'],
+lerobot:['huggingface/lerobot','Datasets, ACT, Diffusion Policy, SmolVLA, π0'],openpi:['Physical-Intelligence/openpi','π0 / π0.5 fine-tuning'],openvla:['openvla/openvla','7B VLA, LoRA fine-tuning'],groot:['NVIDIA/Isaac-GR00T','Humanoid foundation model'],act:['tonyzhaozh/act','Original ACT code'],dp:['real-stanford/diffusion_policy','Original Diffusion Policy code'],lingbot:['robbyant/lingbot-vla','LingBot-VLA weights and training'],isaaclab:['isaac-sim/IsaacLab','GPU-parallel robot RL'],rslrl:['leggedrobotics/rsl_rl','PPO tuned for legged robots'],mujoco:['google-deepmind/mujoco','Physics simulator'],playground:['google-deepmind/mujoco_playground','MJX RL environments, any GPU'],sb3:['DLR-RM/stable-baselines3','Reference RL algorithms'],vnt:['robodhruv/visualnav-transformer','ViNT and NoMaD'],
+qwenvl:['QwenLM/Qwen3-VL','Qwen vision-language models'],colibri:['JustVugg/colibri','Run huge MoE models from NVMe on consumer hardware'],llava:['haotian-liu/LLaVA','Visual instruction tuning']};
+
+
+// ===================== v3: robot types, rigs, builds, steps, chat =====================
+const ROBOTS=[['arm','Single arm'],['bimanual','Two arms'],['mobile','Mobile base'],['quad','Quadruped'],['humanoid','Humanoid']];
+const KIT={
+  arm:{items:[['Robot','SO-101 leader + follower, assembled',299],['Cameras','Wrist + overhead USB cameras',60],['Controller','Leader arm (in kit) + gamepad for resets',40]],edge:['Edge','Jetson Orin Nano Super, runs the policy',249]},
+  bimanual:{items:[['Robot','SO-101 bimanual kit, 2 leader + 2 follower',687],['Cameras','2 wrist + 1 overhead camera',90],['Controller','Leader arms (in kit)',0]],edge:['Edge','Jetson Orin Nano Super',249]},
+  mobile:{items:[['Robot','LeKiwi-style base with an SO-101 arm',null],['Cameras','Front + wrist cameras',60],['Controller','Gamepad or phone teleop',40]],edge:['Edge','Jetson Orin Nano Super, onboard',249]},
+  quad:{items:[['Robot','Unitree Go2 (pick a version)',null],['Controller','Gamepad',40]],edge:['Edge','Go2 onboard compute or a Jetson add-on',null],note:'Train in simulation first. Isaac Lab needs an RTX GPU; MuJoCo Playground runs on any GPU.'},
+  humanoid:{items:[['Robot','Start in VELA simulation; Unitree G1 later',null],['Controller','Gamepad + VR headset for teleop',340]],edge:['Edge','Jetson AGX Thor developer kit',3499],note:'Simulation-first: train balance and walking in VELA before buying hardware.'}};
+const TIERS=[['starter','Starter'],['pro','Home pro'],['work','Workstation'],['cloud','Cloud']];
+
+function tierGpu(s,t){const own=HOME[s.own],om=own?own.mem:0,big=s.dom==='llm'||s.dom==='mm'||s.task==='lang';
+  if(t==='cloud')return {key:s.cgpu,buy:null};
+  if(t==='starter')return om>=8?{key:s.own,buy:null}:{key:'rtx5060ti',buy:'rtx5060ti'};
+  if(t==='pro')return om>=16?{key:s.own,buy:null}:{key:'rtx5070ti',buy:'rtx5070ti'};
+  if(s.own==='rtx5090'&&!big)return {key:'rtx5090',buy:null};
+  return big?{key:'spark',buy:'spark'}:{key:'rtx5090',buy:'rtx5090'}}
+function rigFor(s,t){const g=tierGpu(s,t),items=[];
+  items.push(['GPU',g.buy?HOME[g.buy].n+(g.buy==='rtx5090'?' (street price; launched at $1,999)':''):t==='cloud'?'Rent '+CLOUD[s.cgpu].n.replace(' (cloud)','')+' by the hour':'Use your '+HOME[s.own].n,g.buy?HOME[g.buy].price:0]);
+  if(g.buy==='rtx5090')items.push(['Power','1000 W+ power supply',180]);
+  if(t==='pro'||t==='work')items.push(['Storage','2 TB NVMe for datasets and checkpoints',120]);
+  if(s.dom==='robot'){const k=KIT[s.robot]||KIT.arm;
+    if(s.robot==='humanoid'&&t==='starter')items.push(['Robot','VELA simulation only, no hardware yet',0]);else items.push(...k.items);
+    if(t!=='starter')items.push(k.edge)}
+  else if(s.dom==='vision'){items.push(['Camera','USB or industrial camera at the target view',60]);if(s.dep!=='cloud')items.push(['Edge','Jetson Orin Nano Super',249])}
+  items.push(['Monitor',t==='work'?'Second screen for camera feeds and dashboards':'Keep your current screen',t==='work'?180:0]);
+  items.push(['TPU',s.dom==='llm'&&t==='cloud'&&s.bud>=4000?'Optional: Cloud TPU for large JAX jobs':'Skip: Coral runs small int8 models only; Cloud TPU suits large JAX jobs',null,true]);
+  const total=items.reduce((a,i)=>a+(typeof i[2]==='number'?i[2]:0),0),unknown=items.filter(i=>i[2]===null&&!i[3]).length;
+  const rate=t==='cloud'?s.crate:+(((HOME[g.key].w+120)/1000)*s.kwh).toFixed(3);
+  return {tier:t,gpu:g.key,rate,items,total,unknown,note:s.dom==='robot'?(KIT[s.robot]||{}).note:''}}
+function syncHW(){const r=rigFor(S,S.tier);S.gpu=r.gpu;S.rate=r.rate;return r}
+const curRig=()=>rigFor(S,S.tier);
+
+const BASE={name:'',dom:'robot',robot:'arm',task:'manip',desc:'',lab:'demos',size:200,len:400,goal:'',pri:'quality',dep:'robot',bud:3000,own:'rtx4070',kwh:0.35,tier:'pro',cgpu:'h100',crate:2.49,gpu:'rtx5070ti',rate:0.15};
+const EXAMPLES=[
+ {name:'Parts sorter, SO-101',s:{dom:'robot',robot:'arm',task:'manip',desc:'Sort screws and bolts into bins with a single SO-101 arm at home.',lab:'demos',size:140,len:400,goal:'≥85% correct bin over 50 trials',dep:'robot',bud:3000,own:'rtx4070',tier:'pro'}},
+ {name:'Bimanual towel folding',s:{dom:'robot',robot:'bimanual',task:'lang',desc:'Two SO-101 arms fold a towel when asked in plain language.',lab:'demos',size:400,len:600,goal:'Fold 7 of 10 towels',dep:'robot',bud:2500,own:'rtx4090',tier:'cloud'}},
+ {name:'Room patrol, mobile base',s:{dom:'robot',robot:'mobile',task:'nav',desc:'Small mobile base drives to named spots in an apartment.',lab:'demos',size:60,len:900,goal:'Reach 9 of 10 goals without bumping',dep:'robot',bud:1500,own:'rtx4070',tier:'starter'}},
+ {name:'Go2 rough-terrain walking',s:{dom:'robot',robot:'quad',task:'loco',desc:'Quadruped walks over rough ground and recovers from pushes.',lab:'sim',size:0,len:1000,goal:'Stable gait at 1 m/s on hardware',dep:'robot',bud:4000,own:'rtx4090',tier:'starter'}},
+ {name:'G1 balance in VELA',s:{dom:'robot',robot:'humanoid',task:'loco',desc:'Humanoid stays standing under random shoves, trained and tested in VELA.',lab:'sim',size:0,len:500,goal:'Stays up 10 s with 150 N pushes',dep:'robot',bud:800,own:'rtx4070',tier:'starter'}},
+ {name:'Desk camera defect check',s:{dom:'vision',task:'det',desc:'Spot scratches and missing screws from a fixed camera.',lab:'labeled',size:3000,len:640,goal:'mAP50 ≥ 0.9 at 30 FPS on Jetson',dep:'edge',bud:600,own:'rtx4060',tier:'starter',pri:'latency'}},
+ {name:'Plant disease classifier',s:{dom:'vision',task:'cls',desc:'Classify leaf photos into healthy and 6 disease types.',lab:'labeled',size:2500,len:224,goal:'≥92% accuracy',dep:'cloud',bud:200,own:'none',tier:'cloud',pri:'cost'}},
+ {name:'Support chatbot, 8B',s:{dom:'llm',task:'chat',desc:'Customer support assistant that answers in our tone and follows refund policy.',lab:'labeled',size:5000,len:700,goal:'Beat the base model on a 200-question eval',dep:'cloud',bud:400,own:'rtx4090',tier:'pro'}},
+ {name:'Math reasoning with GRPO',s:{dom:'llm',task:'reason',desc:'Solve competition math with checkable answers.',lab:'labeled',size:20000,len:500,goal:'+10 points on held-out problems',dep:'cloud',bud:3000,own:'none',tier:'cloud'}},
+ {name:'Invoice field reader',s:{dom:'mm',task:'vqa',desc:'Extract fields from scanned invoices.',lab:'labeled',size:8000,len:1500,goal:'≥95% field accuracy',dep:'cloud',bud:500,own:'rtx4090',tier:'pro',pri:'cost'}}];
+EXAMPLES.forEach((e,i)=>{e.id='ex'+i;e.s={...BASE,...e.s,name:e.name}});
+
+const bud2v=b=>Math.round(100*Math.log(Math.max(100,b)/100)/Math.log(300)), v2bud=v=>{const b=100*Math.pow(300,v/100);return b<1000?Math.round(b/10)*10:Math.round(b/100)*100};
+const money=x=>x===0?'$0':x<10?'$'+x.toFixed(2):'$'+Math.round(x).toLocaleString('en-US');
+const hrs=h=>h<1?Math.max(1,Math.round(h*60))+' min':h<48?h.toFixed(h<10?1:0)+' h':(h/24).toFixed(1)+' days';
+const sci=x=>x.toExponential(1).replace('e+','×10^');
+const pick=s=>{const r={};for(const k of Object.keys(BASE))r[k]=s[k];return r};
+
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let S={...EXAMPLES[0].s},curId=null,step=1;
+try{const d=JSON.parse(store.get('trainpath-draft')||'null');if(d&&d.s&&TASKS[d.s.dom]){S={...BASE,...d.s};curId=d.id||null;step=d.step||1}}catch(e){}
+let BUILDS=[];try{BUILDS=JSON.parse(store.get('trainpath-builds')||'[]').filter(b=>b&&b.s&&TASKS[b.s.dom])}catch(e){}
+const saveBuilds=()=>store.set('trainpath-builds',JSON.stringify(BUILDS));
+function saveDraft(){store.set('trainpath-draft',JSON.stringify({s:S,id:curId,step}))}
+
+function plan(s){
+  const g=GPUS[s.gpu],n=Math.max(1,s.size),L=s.len,o={steps:[],models:[],loss:[],hp:[],tips:[],risks:[],papers:[],repos:[],stack:[['PyTorch','Training framework','https://pytorch.org'],['Weights & Biases','Tracking, sweeps, model registry',gh('wandb/wandb')]]};
+  let flops=0,mfu=.35,mem=12,fixedH=0;
+  const M=(name,note,q)=>o.models.push([name,note,q]);
+  if(s.dom==='llm'){
+    let P=s.dep!=='cloud'?3:s.bud<250?8:s.bud<4000?27:70;
+    let method=(P<=8&&s.bud>=1500)?'full':'lora'; if(method==='lora'&&g.mem<P*2.4+6)method='qlora';
+    let k=method==='full'?6:4,ep=3,mult=1,T=n*L;
+    const fam=P<=3?[['Qwen 3.x small (0.8B–4B)','Apache-2.0, many sizes, strong multilingual','Qwen3'],['Gemma 4 (small sizes)','Good on-device quality','gemma-4'],['Llama 3.2 3B','Widest tooling support','Llama-3.2-3B']]
+      :P<=8?[['Qwen 3.x 8B-class','Apache-2.0, default pick for fine-tuning','Qwen3 8B'],['Llama 3.1 8B','Most tutorials and adapters target it','Llama-3.1-8B'],['Gemma 4','Strong quality per parameter','gemma-4']]
+      :P<=27?[['Qwen 3.8 27B (dense)','Apache-2.0, strong single-GPU class model','Qwen3.8'],['gpt-oss-20b','Apache-2.0 MoE, cheap to serve','gpt-oss-20b'],['Gemma 4 (largest)','Open weights, good all-rounder','gemma-4']]
+      :[['DeepSeek V4-Flash','MIT license, MoE, strong reasoning','DeepSeek-V4'],['GLM-5.x','Near the top of open leaderboards for agents','GLM-5'],['gpt-oss-120b','Apache-2.0 MoE, serves on one 80GB GPU','gpt-oss-120b']];
+    const mlabel={full:'full fine-tuning',lora:'LoRA',qlora:'QLoRA (4-bit base + LoRA)'}[method];
+    const sft=()=>{o.loss.push(['Supervised fine-tuning','Token cross-entropy on the response tokens only; mask the prompt: L = −Σ log p(yₜ | x, y<ₜ)'])};
+    if(s.task==='rag'){
+      o.title='Retrieval first: tune the retriever, keep the LLM frozen';o.why='Facts that change belong in a search index, not in weights. Fine-tune the embedding model on your queries and keep the generator off the training bill.';
+      P=0.6;k=6;ep=2;T=n*Math.min(L,512);method='full';mem=16;
+      o.steps=['Chunk documents (300–800 tokens) and build a vector index','Mine hard negatives with BM25 or the base embedder','Fine-tune the embedder with in-batch plus hard negatives','Add a cross-encoder reranker over the top 50','Evaluate recall@k first, then answer quality with an LLM judge plus human spot checks'];
+      M('Qwen3-Embedding','Strong multilingual embedder, several sizes','Qwen3-Embedding');M('BGE-M3','Dense + sparse retrieval in one model','bge-m3');M('ModernBERT','Fast encoder to build your own embedder','ModernBERT');M(fam[0][0]+' (generator)','Answers from retrieved context, no training',fam[0][2]);
+      o.loss.push(['Contrastive (InfoNCE)','L = −log exp(sim(q,d⁺)/τ) / Σ exp(sim(q,d)/τ), with in-batch and hard negatives']);
+      o.hp=[['Learning rate','2e-5, linear decay, 10% warmup'],['Batch size','As large as fits (128+): more in-batch negatives'],['Temperature τ','0.02–0.05'],['Epochs','1–3'],['Max length','512 tokens']];
+      o.papers=['rag','sbert','modernbert','lora'];o.repos=['st','vllm','tf'];
+    }else if(s.task==='classify'){
+      o.title='Fine-tune an encoder, not a chat model';o.why='For labels and extraction, a 0.1–0.4B encoder trained end to end is usually as accurate as an LLM and orders of magnitude cheaper to run.';
+      P=0.4;k=6;method='full';mem=14;T=n*Math.min(L,1024);
+      o.steps=['Split train/val/test by source to avoid leakage','Fine-tune ModernBERT-large with a classification head','Calibrate thresholds on validation data','Compare against a LoRA-tuned small LLM only if accuracy falls short'];
+      M('ModernBERT-large','8k context, fast, Apache-2.0','ModernBERT-large');M('DeBERTa-v3-large','Strong classic baseline','deberta-v3-large');M(fam[0][0],'LoRA alternative for messy extraction',fam[0][2]);
+      o.loss.push(['Cross-entropy','Softmax CE for single label; BCE per label for multi-label'],['Focal loss (if imbalanced)','FL = −(1−p)^γ log p, γ≈2, or class weights']);
+      o.hp=[['Learning rate','2e-5 to 5e-5, linear decay, 6% warmup'],['Batch size','16–32'],['Epochs','3–5 with early stopping'],['Weight decay','0.01']];
+      o.papers=['modernbert','focal','adamw'];o.repos=['tf','st'];
+    }else{
+      fam.forEach(m=>M(...m));
+      if(s.task==='reason'){
+        o.title='SFT warm-up, then GRPO with verifiable rewards';o.why='Your answers can be checked automatically, so reinforcement learning against a correctness reward teaches the model to reason, not just imitate.';
+        mult=6;ep=1;sft();
+        o.loss.push(['GRPO','Sample G answers per prompt, advantage Aᵢ = (rᵢ − mean r) / std r; clipped policy-gradient objective plus optional KL to the reference model']);
+        o.steps=['Write a reward function: exact-match or unit tests, plus a small format reward','Short SFT on solved traces so outputs follow your format',`RL with GRPO (${mlabel}), 8 samples per prompt, rollouts served by vLLM`,'Filter prompts the model always or never solves; they carry no signal','Evaluate pass@1 on a held-out set every few hundred steps'];
+        o.hp=[['Group size G','8 (4–16)'],['Learning rate','1e-6 full / 1e-5 LoRA, constant'],['KL coefficient','0–0.04'],['Sampling','temperature 1.0, max new tokens 2–4k'],['Clip ε','0.2']];
+        o.papers=['grpo','rlhf','ppo','lora','qlora'];o.repos=['trl','verl','vllm','unsloth'];
+      }else if(s.task==='domain'&&s.lab==='unlabeled'){
+        o.title='Continued pre-training, then a short SFT';o.why='Raw domain text teaches vocabulary and facts; a small instruction set afterwards restores the chat behavior.';
+        ep=1;o.loss.push(['Next-token prediction','Cross-entropy on every token of the raw text']);sft();
+        o.steps=['Clean and deduplicate the corpus (MinHash)','Mix in 10–20% general text to limit forgetting',`Continued pre-training with ${mlabel}, one epoch`,'SFT on 1–5k instruction examples','Evaluate on domain questions and a general benchmark'];
+        o.hp=[['Learning rate','1e-5 full / 1e-4 LoRA, cosine, 1% warmup'],['Epochs','1'],['Sequence packing','On, 4k–8k tokens']];
+        o.papers=['chin','lora','qlora'];o.repos=['axolotl','trl','peft'];
+      }else{
+        const pref=s.lab==='pairs';
+        o.title=pref?`SFT, then preference tuning with DPO`:`Supervised fine-tuning with ${mlabel}`;
+        o.why=pref?'You have chosen-vs-rejected pairs, so DPO can push the model toward preferred answers without training a reward model.':'Your labeled examples show the exact behavior you want; adapting an open model with '+mlabel+' gets there cheaply.';
+        sft();if(pref){mult=1.6;o.loss.push(['DPO','L = −log σ(β[(log πθ(y_w) − log π_ref(y_w)) − (log πθ(y_l) − log π_ref(y_l))]), β≈0.1'])}
+        o.steps=['Write a 100–300 item eval set before training','Clean, deduplicate and format data in the model’s chat template',`Train with ${mlabel} on 90%, validate on 10%`].concat(pref?['Run DPO starting from the SFT checkpoint']:[]).concat(['Compare against the base model and a prompt-only baseline']);
+        o.hp=[['Epochs','2–3'],['Batch size','64–128 sequences (gradient accumulation)']].concat(pref?[['DPO β / LR','β 0.1, LR 5e-7 full or 5e-6 LoRA']]:[]);
+        o.papers=['lora','qlora'].concat(pref?['dpo','rlhf']:['rlhf']);o.repos=['trl','peft','unsloth','lf'];
+      }
+      o.hp=[method==='full'?['Learning rate (SFT)','1e-5, cosine, 3% warmup']:['Adapter','LoRA r=16, α=32, dropout 0.05, all linear layers'],method==='full'?['Weights','All parameters trainable']:['Learning rate (SFT)','2e-4, cosine, 3% warmup'],['Optimizer','AdamW β=(0.9, 0.95), weight decay 0.01'],['Precision','bf16, gradient checkpointing'+(method==='qlora'?', NF4 4-bit base':'')],['Max length',Math.max(1024,2**Math.ceil(Math.log2(L)))+' tokens, packing on']].concat(o.hp);
+      mem=method==='full'?P*18:method==='lora'?P*2.4+6:P*0.7+6;mfu=method==='qlora'?.22:.35;
+      o.risks.push('Check each model license: Llama and Gemma have their own terms; Qwen, gpt-oss and DeepSeek are permissive.','Too many epochs on small data causes forgetting and parroting; watch validation loss.');
+    }
+    flops=k*P*1e9*T*ep*mult;
+    o.stack.push(['Hugging Face Transformers + PEFT + TRL','Models, adapters, SFT/DPO/GRPO',gh('huggingface/trl')],['vLLM','Evaluation and serving',gh('vllm-project/vllm')]);
+    if(Math.ceil(mem/(g.mem*.9))>1)o.stack.push(['DeepSpeed ZeRO-3 / FSDP','Shard weights across GPUs',gh('microsoft/DeepSpeed')]);
+    if(s.dep!=='cloud')o.tips.push('For on-device use, quantize to 4-bit (GGUF or AWQ) and serve with llama.cpp or MLC.');
+    o.tips.push('Data quality beats quantity: 1–5k clean examples often beat 50k noisy ones.','Log a few generations every eval step; loss alone hides failures.');
+  }
+  else if(s.dom==='vision'){
+    let fwd=68,ep=100,base=640,fw=3;const edge=s.dep!=='cloud';mfu=.1;mem=16;
+    if(s.task==='det'||s.task==='openvocab'){
+      fwd=edge?21.5:68;ep=n<1000?150:100;
+      if(s.task==='openvocab'){o.title='Zero-shot with an open-vocabulary model, then distill to a fast detector';o.why='Text-prompted detectors find new classes without labels; distilling their boxes into a small detector gives you real-time speed.';
+        o.steps=['Prompt Grounding DINO or OWLv2 with your class names','Keep confident boxes, review a sample by hand','Train a real-time detector on these pseudo-labels','Measure mAP on a small hand-labeled test set'];fixedH=n*0.0003;
+        M('Grounding DINO','Text-prompted teacher','grounding-dino');M('OWLv2','Open-vocabulary detector, Apache-2.0','owlv2');M('YOLO-World','Real-time open-vocabulary','yolo-world');o.papers=['gdino','clip','kd','rtdetr'];o.repos=['gdino','ultra','rtdetr'];}
+      else{o.title='Fine-tune a pretrained real-time detector';o.why='COCO-pretrained detectors converge in hours on a few thousand images and export cleanly to TensorRT for the edge.';
+        o.steps=(s.lab==='unlabeled'?['Auto-label with Grounding DINO + SAM 2, then fix labels in CVAT']:[]).concat(['Split by camera or day, not randomly, to avoid near-duplicate leakage',`Fine-tune at ${L}px for ${ep} epochs with strong augmentation`,'Tune the confidence threshold on validation data for your precision/recall need',edge?'Export to ONNX → TensorRT FP16 or INT8 and benchmark FPS on the device':'Export to ONNX and benchmark latency']);
+        if(s.lab==='unlabeled')fixedH=n*0.0003;
+        M(edge?'YOLO11n / YOLO11s':'YOLO11m (or newest Ultralytics YOLO)','Fastest path; AGPL-3.0 license',edge?'yolo11s':'yolo11m');M('RT-DETR / RT-DETRv2','Apache-2.0 real-time transformer','rtdetr');M('RF-DETR','Apache-2.0, strong fine-tuning accuracy','rf-detr');
+        o.papers=['rtdetr','detr','focal','gdino'];o.repos=['ultra','rtdetr','cvat'];o.risks.push('Ultralytics YOLO is AGPL-3.0: commercial closed-source use needs their enterprise license, or pick RT-DETR / RF-DETR.');}
+      o.loss.push(['Box regression','CIoU + Distribution Focal Loss (YOLO), or L1 + GIoU (DETR family)'],['Classification','BCE per class (YOLO) or focal loss (DETR family)'],['Matching (DETR family)','Hungarian matching between predictions and ground truth']);
+      o.hp=[['Image size',L+' px'],['Epochs',ep+', early stopping patience 50'],['Batch size','16–64'],['Optimizer','SGD lr0 0.01, momentum 0.937 (or AdamW 1e-3)'],['Augmentation','Mosaic, HSV, flips; turn mosaic off for the last 10 epochs'],['Metric','mAP50-95 and per-class recall']];
+    }else if(s.task==='cls'){
+      base=224;const probe=n<5000;
+      if(probe){fw=1;ep=1;o.title='Frozen foundation features plus a linear head';o.why='With under 5k images, DINO features with a linear probe often match full fine-tuning and train in minutes.';}
+      else{ep=30;fwd=23;o.title='Fine-tune a pretrained ViT end to end';o.why='With enough images, updating the backbone adapts features to your domain.';}
+      fwd=23;o.steps=['Extract or fine-tune features at '+L+'px',probe?'Train a logistic-regression / linear head on frozen features':'Fine-tune with layer-wise learning-rate decay','Check the confusion matrix and worst classes','Distill to a small CNN if it must run on the edge'];
+      M('DINOv2 / DINOv3 ViT-B','Best general frozen features','dinov2');M('SigLIP 2','Image-text features, zero-shot baseline','siglip2');M('ConvNeXt V2 / EfficientNet','Edge-friendly CNNs (timm)','convnextv2');
+      o.loss.push(['Cross-entropy','With label smoothing 0.1'],['Focal loss or class weights','If classes are imbalanced']);
+      o.hp=[['Learning rate',probe?'1e-3 head only':'1e-3 head, 2e-5 backbone, layer decay 0.65'],['Weight decay','0.05'],['Epochs',probe?'100 on cached features':'30'],['Augmentation','RandAugment, Mixup/CutMix']];
+      o.papers=['vit','dino','clip','focal'];o.repos=['dinov2','timm'];
+    }else if(s.task==='seg'){
+      fwd=edge?40:110;o.title='Label with SAM 2, train a dedicated segmenter';o.why='SAM 2 turns clicks into masks so labeling is fast; a smaller trained model then runs in real time.';
+      o.steps=['Label masks with SAM 2 point prompts in CVAT','Train YOLO-seg (instances) or SegFormer / Mask2Former (semantic)','Evaluate mask mAP or mIoU per class','Export and benchmark'];
+      M('SAM 2','Promptable masks for labeling','sam2');M('YOLO11-seg','Real-time instance masks','yolo11-seg');M('Mask2Former / SegFormer','Semantic and panoptic segmentation','mask2former');
+      o.loss.push(['Mask loss','BCE + Dice per mask'],['Class and box','Same as detection (CIoU/DFL + BCE)']);
+      o.hp=[['Image size',L+' px'],['Epochs',ep],['Optimizer','AdamW 1e-4 (transformers) or SGD 0.01 (YOLO)'],['Metric','mask mAP or mIoU']];
+      o.papers=['sam','sam2','detr','focal'];o.repos=['sam2','ultra','cvat'];
+    }else{
+      base=224;fwd=11;fw=1;ep=1;fixedH=.3;o.title='Train on normal parts only with PatchCore';o.why='Defects are rare and varied, so model what normal looks like and flag anything far from it.';
+      o.steps=['Collect 200+ images of good parts under fixed lighting','Build a PatchCore memory bank from pretrained features','Set the anomaly threshold on a few known defects','Add a supervised detector later once you have 100+ defects per type'];
+      M('PatchCore','Memory bank of patch features, no defect labels needed','patchcore');M('EfficientAD','Faster, good for edge','efficientad');M('DINOv2 features','Swap-in backbone for harder textures','dinov2');
+      o.loss.push(['None during fitting','Score = distance to nearest normal patch feature']);o.hp=[['Backbone','WideResNet-50 or DINOv2'],['Coreset ratio','1–10%'],['Metric','Image AUROC and pixel PRO']];
+      o.papers=['patch','dino'];o.repos=['anomalib'];
+    }
+    flops=fw*fwd*1e9*n*ep*(L/base)**2;
+    o.stack.push(['Ultralytics / timm','Training loops and backbones',gh('ultralytics/ultralytics')],['CVAT','Labeling and review',gh('cvat-ai/cvat')]);
+    if(edge)o.stack.push(['ONNX + TensorRT','Edge export, FP16/INT8','https://github.com/NVIDIA/TensorRT']);
+    o.tips.push('Collect your test set from different days, cameras and lighting than training.','Label consistency matters more than label count; write a one-page labeling guide.');
+  }
+  else if(s.dom==='robot'){
+    if(s.task==='loco'){
+      o.title='RL in GPU-parallel simulation, then sim-to-real';o.why='Thousands of simulated robots learn a gait in hours; domain randomization makes it survive real hardware.';
+      fixedH=8;mem=20;
+      o.steps=['Model the robot (URDF/MJCF) and check masses, joint limits and motor models','Train PPO with thousands of parallel envs and a terrain curriculum','Randomize friction, mass, motor strength, latency and pushes','Distill a privileged teacher into a deployable student (proprioception or depth)','Test in a second simulator before hardware'];
+      M('MLP / LSTM policy','~1M parameters; no foundation model needed','');M('GR00T N1.x','For humanoid whole-body skills from demos','GR00T');
+      o.loss.push(['PPO','Clipped surrogate: min(rA, clip(r,1±ε)A) + value MSE − entropy bonus'],['Reward terms','Velocity tracking, torque and energy penalties, action rate, foot air time, orientation']);
+      o.hp=[['Parallel envs','4096'],['Rollout','24 steps per env'],['Updates','5 epochs × 4 minibatches'],['Learning rate','1e-3, adaptive on KL 0.01'],['γ / λ / ε','0.99 / 0.95 / 0.2'],['Control rate','50 Hz policy, PD at 200 Hz+']];
+      o.papers=['ppo','legged','dr','sac','dreamer'];o.repos=['isaaclab','rslrl','playground','mujoco','sb3'];
+      if(!g.rtx)o.risks.push('Isaac Sim needs an RTX GPU (L40S, L4, RTX 4090); A100/H100 lack RT cores. On those, use MuJoCo Playground (MJX).');
+      o.stack.push(['Isaac Lab or MuJoCo Playground','Parallel simulation',gh('isaac-sim/IsaacLab')],['RSL-RL','PPO for legged robots',gh('leggedrobotics/rsl_rl')]);
+    }else if(s.task==='nav'){
+      o.title='Fine-tune a visual navigation foundation model';o.why='ViNT and NoMaD are pretrained on many robots’ driving data and adapt to a new robot with a few hours of your own.';
+      fixedH=6;mem=16;o.steps=['Record teleop drives with camera and odometry','Fine-tune NoMaD with goal masking','Build a topological map of your site','Test goal-reaching and collision rates'];
+      M('NoMaD','Diffusion policy for exploration and goal-reaching','NoMaD');M('ViNT','Goal-conditioned navigation transformer','ViNT');
+      o.loss.push(['Diffusion action loss','MSE on predicted noise over waypoint sequences'],['Distance head','MSE on temporal distance to goal']);
+      o.hp=[['Context','5 past frames'],['Prediction','8 future waypoints'],['Learning rate','1e-4 AdamW, cosine']];o.papers=['vint','nomad','dp'];o.repos=['vnt'];
+    }else{
+      const vla=s.task==='lang'||(n>=300&&s.bud>=300);let N,tok,samp,name;
+      if(vla&&s.bud>=300&&g.mem>=24){N=3;tok=800;samp=30000*32;mem=g.mem>=80?70:22;name='pi';
+        o.title='Fine-tune a pretrained VLA (π0.5 via openpi)';o.why='A vision-language-action model pretrained on thousands of robot hours follows instructions and generalizes across objects far better than training from scratch.';}
+      else if(vla){N=.45;tok=500;samp=20000*64;mem=22;name='smol';o.title='Fine-tune SmolVLA with LeRobot';o.why='A 450M VLA gives language conditioning and pretrained priors on a small budget and runs on modest onboard compute.';}
+      else if(n<150){N=.08;tok=600;samp=100000*8;mem=10;name='act';o.title='Imitation learning with ACT (action chunking)';o.why='With under 150 demos, ACT learns precise manipulation quickly and trains in hours on one consumer GPU.';}
+      else{N=.26;tok=400;samp=100000*64;mem=14;name='dp';o.title='Imitation learning with Diffusion Policy';o.why='Diffusion Policy handles multimodal demonstrations (several valid ways to do the task) better than regression.';}
+      flops=6*N*1e9*tok*samp;
+      o.steps=['Record demos in LeRobot format at a fixed rate (30–50 Hz) with all cameras and joint states','Normalize actions and state (mean-std or quantiles); check for dropped frames',name==='pi'?'Fine-tune π0.5 from the base checkpoint (LoRA on 24GB, full on 80GB)':name==='smol'?'Fine-tune SmolVLA from the pretrained checkpoint':name==='act'?'Train ACT with chunk size ~100 and temporal ensembling':'Train Diffusion Policy (CNN or transformer) with EMA weights','Evaluate in 20–50 real trials per condition, not by loss','Add recovery demos where it fails, retrain, repeat'];
+      M('π0 / π0.5 (openpi)','3B, flow-matching action expert, strongest open baseline','pi0');M('SmolVLA','450M, trains and runs on a single consumer GPU','smolvla');M('OpenVLA / OpenVLA-OFT','7B, LoRA fine-tuning, discrete or continuous actions','openvla');M('GR00T N1.x','NVIDIA, built for humanoids','GR00T');M('LingBot-VLA','2026, trained on ~20k hours of real robot data','lingbot-vla');M('ACT / Diffusion Policy','Small task-specific policies for under ~200 demos','act');
+      o.loss.push(name==='pi'?['Flow matching','MSE between predicted and target velocity of noisy action chunks']:name==='smol'?['Flow matching','Velocity MSE over action chunks']:name==='act'?['ACT (CVAE)','L1 on action chunk + β·KL, β≈10']:['Diffusion','MSE on predicted noise (DDPM training, DDIM sampling)'],['Alternative: token CE','OpenVLA-style cross-entropy over discretized action bins']);
+      o.hp=name==='pi'?[['Action horizon','50 steps'],['Learning rate','2.5e-5, cosine, 1k warmup'],['Steps × batch','30k × 32'],['EMA','0.99']]:name==='smol'?[['Chunk size','50'],['Learning rate','1e-4, cosine'],['Steps × batch','20k × 64']]:name==='act'?[['Chunk size','100'],['Learning rate','1e-5 AdamW, backbone 1e-5'],['Steps × batch','100k × 8'],['KL weight','10']]:[['Horizon / obs / action','16 / 2 / 8'],['Learning rate','1e-4 AdamW, cosine'],['Steps × batch','100k × 64'],['Inference','DDIM 10–16 steps, EMA weights']];
+      o.papers=['act','dp','pi0','smolvla','openvla','oxe','octo','gr00t','lingbot','xiaomi','foundry'];o.repos=['lerobot','openpi','openvla','groot','act','dp','lingbot'];
+      o.stack.push(['LeRobot','Dataset format, training, eval',gh('huggingface/lerobot')]);
+      if(s.lab==='sim')o.tips.push('With no real data yet, script or teleop demos in simulation first, then add 20–50 real demos for transfer.');
+      o.tips.push('Keep one operator style per task; mixed strategies confuse small policies.','Watch control latency: action chunking hides inference time but the chunk must still arrive on time.');
+      o.risks.push('Offline loss barely predicts real success rate; budget robot time for evaluation.');
+    }
+  }
+  else{
+    const P=s.dep!=='cloud'?0.8:s.bud<1500?8:32,method=g.mem<P*2.4+8?'qlora':'lora';
+    o.title='LoRA fine-tune an open vision-language model';o.why='Pretrained VLMs already read text and layouts; a few thousand of your examples teach the exact fields and answer format.';
+    o.steps=['Cap image resolution to control visual token count','Freeze the vision encoder; train LoRA on the language model and the projector','Mask everything but the answer tokens in the loss','Score with exact match or field-level F1, not BLEU'];
+    if(P<1)M('Florence-2 (0.77B)','OCR, grounding, captioning on small devices','Florence-2');
+    M('Qwen3-VL','Strong documents and grounding, several sizes','Qwen3-VL');M('Gemma 4 (multimodal)','Open weights, image input','gemma-4');M('SmolVLM','Tiny VLM for edge','SmolVLM');
+    o.loss.push(['Next-token cross-entropy','Only on answer tokens; image and prompt tokens masked']);
+    o.hp=[['Adapter','LoRA r=16, α=32 on LLM; projector trainable'],['Learning rate','1e-4 LoRA, 2e-5 projector, cosine'],['Epochs','2'],['Image size','Max ~1M pixels per image'],['Precision','bf16'+(method==='qlora'?', 4-bit base':'')]];
+    flops=4*P*1e9*n*L*2;mem=method==='lora'?P*2.4+8:P*0.7+8;mfu=method==='qlora'?.22:.33;
+    o.papers=['llava','clip','lora','qlora','florence'];o.repos=['qwenvl','llava','trl','peft','lf'];
+    o.stack.push(['Transformers + TRL + PEFT','VLM fine-tuning',gh('huggingface/trl')]);
+  }
+  if(s.pri==='latency')o.tips.push('Latency first: pick the smallest model that hits the target, then distill or quantize.');
+  if(s.pri==='cost')o.tips.push('Cost first: try prompting or a frozen model before training, and use spot instances with checkpointing.');
+  const gpus=Math.max(1,Math.ceil(mem/(g.mem*.9))),gpuH=flops/(g.tf*1e12*mfu)/3600+fixedH*(GPUS.l40s.tf/g.tf)**.5,run=gpuH*s.rate;
+  o.cost={flops,mfu,gpuH,gpus,wall:gpuH/gpus,run,total:run*3,mem};
+  return o;
+}
+
+
+function render(){
+  const o=plan(S),c=o.cost,g=GPUS[S.gpu],hw=curRig().total,pct=(c.total+hw)/S.bud,over=pct>1;
+  const status=over?`Over budget by ${money(c.total+hw-S.bud)}, counting ${money(hw)} of new hardware. Try a lower tier, the cloud, or fewer runs.`:`New hardware ${money(hw)} plus training ${money(c.total)} is ${Math.round(pct*100)}% of your budget.`;
+  $('sum').innerHTML=`<h2>${esc(o.title)}</h2><p>${esc(o.why)}</p>${S.goal?`<p>Target: <span style="color:var(--ink)">${esc(S.goal)}</span></p>`:''}
+   <div class="kpis"><div class="kpi"><b>${money(c.total)}</b><span>est. total, 3 runs</span></div><div class="kpi"><b>${hrs(c.gpuH)}</b><span>GPU time per run</span></div><div class="kpi"><b>${c.gpus}×</b><span>${esc(g.n)}</span></div></div>
+   <div class="meter${over?' over':''}" role="img" aria-label="Share of budget"><i style="width:${Math.min(100,pct*100).toFixed(1)}%"></i></div><div class="status">${esc(status)}</div>`;
+  const sec=(id,h,body)=>`<section class="sec" id="${id}"><h3>${h}</h3>${body}</section>`;
+  const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  $('plan').innerHTML=
+   sec('strategy','Strategy',`<ol>${o.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`)+
+   sec('models','Foundation models to start from',`<div class="cards">${o.models.map(([nm,nt,q])=>`<div class="card"><b>${esc(nm)}</b><span>${esc(nt)}</span>${q?`<a href="${hf(q)}">Find on Hugging Face</a>`:''}</div>`).join('')}</div>`)+
+   sec('recipe','Recipe: losses and hyperparameters',`<table><thead><tr><th>Loss</th><th>Definition</th></tr></thead><tbody>${o.loss.map(([a,b])=>`<tr><td>${esc(a)}</td><td><code>${esc(b)}</code></td></tr>`).join('')}</tbody></table>
+     <table class="stack"><thead><tr><th>Setting</th><th>Starting value</th></tr></thead><tbody>${o.hp.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>${o.tips.length?li(o.tips):''}`)+
+   sec('cost','Cost breakdown',`<table class="stack"><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody>
+     <tr><td>Training compute</td><td class="n">${c.flops?sci(c.flops)+' FLOPs':'simulation-bound'}</td></tr>
+     <tr><td>GPU memory needed</td><td class="n">~${Math.round(c.mem)} GB → ${c.gpus}× ${esc(g.n)}</td></tr>
+     <tr><td>Assumed utilization (MFU)</td><td class="n">${Math.round(c.mfu*100)}%</td></tr>
+     <tr><td>GPU-hours per run</td><td class="n">${c.gpuH.toFixed(c.gpuH<10?2:0)}</td></tr>
+     <tr><td>Wall-clock per run</td><td class="n">${hrs(c.wall)}</td></tr>
+     <tr><td>One run at ${money(S.rate)}/GPU-h</td><td class="n">${money(c.run)}</td></tr>
+     <tr><td>With 3× for sweeps and failed runs</td><td class="n">${money(c.total)}</td></tr></tbody></table>
+     <p class="hint">Compute uses 6·N·D FLOPs for full training (4·N·D for LoRA), divided by the GPU's bf16 peak times MFU. Data storage, labeling and evaluation time are extra.</p>`)+
+   sec('stack','Framework stack',`<div class="cards">${o.stack.map(([a,b,u])=>`<div class="card"><b>${esc(a)}</b><span>${esc(b)}</span><a href="${u}">Open</a></div>`).join('')}</div>`)+
+   sec('papers','Papers to read',`<ul class="src">${o.papers.map(k=>{const p=PAPERS[k];return `<li><small>${p[1]}</small><a href="${ax(p[2])}">${esc(p[0])}</a></li>`}).join('')}</ul>`)+
+   sec('code','Code bases',`<ul class="src">${o.repos.map(k=>{const r=REPOS[k];return `<li><a href="${gh(r[0])}">${esc(r[0])}</a><span class="hint">${esc(r[1])}</span></li>`}).join('')}</ul>`)+
+   sec('risks','Watch-outs',li(o.risks.concat(['Write the evaluation before training; it decides when to stop.','Version datasets and configs with every checkpoint so results are reproducible.'])));
+  window._md=`# ${o.title}\n\n${S.desc}\n\nTarget: ${S.goal}\nBudget: ${money(S.bud)} · Est. ${money(c.total)} (3 runs) · ${c.gpus}× ${g.n} · ${hrs(c.gpuH)} GPU per run\n\n## Strategy\n${o.steps.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\n## Models\n${o.models.map(m=>`- ${m[0]}: ${m[1]}`).join('\n')}\n\n## Losses\n${o.loss.map(l=>`- ${l[0]}: ${l[1]}`).join('\n')}\n\n## Hyperparameters\n${o.hp.map(h=>`- ${h[0]}: ${h[1]}`).join('\n')}\n\n## Papers\n${o.papers.map(k=>`- ${PAPERS[k][0]} (${PAPERS[k][1]}) ${ax(PAPERS[k][2])}`).join('\n')}\n\n## Code\n${o.repos.map(k=>`- ${gh(REPOS[k][0])}`).join('\n')}\n`;
+  saveDraft();
+}
+
+// ---------- Views, backend, Claude ----------
+const VIEWS=['build','explore','papers','research','rag','live'];let view='build';
+function route(){const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;else if(/^explore-[a-z0-9-]+$/.test(h))view='explore';else if(!h)view='build';else return;
+  document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==view);
+  document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
+  if(view==='research'&&!$('rqOut').children.length)runSearch();
+  if(view==='rag'&&!$('ragOut').children.length)loadNews();
+  if(view==='explore'){exRender(h||'explore');window.scrollTo(0,0)}
+  if(view==='papers')papersRender();}
+window.addEventListener('hashchange',route);
+let API=store.get('trainpath-api');
+const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
+function connUI(){$('apiUrl').value=API;$('connDot').classList.toggle('on',!!API);$('connLabel').textContent=API?'Backend: '+API.replace(/^https?:\/\//,''):'Backend not connected';
+  if(!$('wsUrl').value||$('wsUrl').dataset.auto)$('wsUrl').value=API?API.replace(/^http/,'ws').replace(/\/$/,'')+'/ws/train':'ws://localhost:8080/ws/train',$('wsUrl').dataset.auto='1';}
+$('apiSave').addEventListener('click',()=>{API=$('apiUrl').value.trim().replace(/\/$/,'');store.set('trainpath-api',API);connUI()});
+async function api(path,opts){if(!API)throw new Error('no backend');const r=await fetch(API+path,opts);if(!r.ok)throw new Error('HTTP '+r.status);return r}
+let samplerP=null;const sampler=()=>samplerP||(samplerP=(window.claude&&window.claude.use)?window.claude.use('sample').catch(()=>null):Promise.resolve(null));
+
+// ---------- Form ----------
+$('dom').innerHTML=DOMS.map(([k,l])=>`<button type="button" data-d="${k}">${l}</button>`).join('');
+$('robot').innerHTML=ROBOTS.map(([k,l])=>`<button type="button" data-r="${k}">${l}</button>`).join('');
+$('own').innerHTML=OWN.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+$('cgpu').innerHTML=Object.entries(CLOUD).map(([k,g])=>`<option value="${k}">${g.n.replace(' (cloud)','')}</option>`).join('');
+const FIELDS=['task','desc','lab','size','len','goal','pri','dep','own','kwh','cgpu','crate'];
+function fill(){
+  document.querySelectorAll('#dom button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===S.dom));
+  document.querySelectorAll('#robot button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===S.robot));
+  $('robotF').hidden=S.dom!=='robot';
+  $('task').innerHTML=TASKS[S.dom].map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+  if(!TASKS[S.dom].some(t=>t[0]===S.task))S.task=TASKS[S.dom][0][0];
+  for(const k of FIELDS)$(k).value=S[k];
+  $('bName').value=S.name;$('budR').value=bud2v(S.bud);units();
+}
+function units(){const u=UNIT[S.dom];$('sizeL').textContent=u[0];$('lenL').textContent=u[1];$('budV').textContent=money(S.bud);
+  $('dataHint').textContent=S.dom==='robot'?(S.lab==='sim'?'No real data needed to start: the policy learns in simulation.':'Rule of thumb: 50+ demos per task variation, recorded at a steady 30–50 Hz with the same operator style.'):S.dom==='llm'?'A clean 1–5k examples often beats 50k noisy ones. Hold out 10% for evaluation.':'Label consistency matters more than count. Keep a test set from different days and lighting.';
+  $('cloudRow').hidden=S.tier!=='cloud'}
+function read(){for(const k of ['task','desc','lab','goal','pri','dep','own','cgpu'])S[k]=$(k).value;
+  S.size=Math.max(0,+$('size').value||0);S.len=Math.max(1,+$('len').value||1);S.kwh=Math.max(0,+$('kwh').value||0);S.crate=Math.max(.01,+$('crate').value||CLOUD[S.cgpu].rate);
+  S.bud=v2bud(+$('budR').value);S.name=$('bName').value.trim();units()}
+
+// ---------- Steps ----------
+const STEPS=['Goal','Data','Hardware','Train','Deploy'];
+function stepsUI(){$('steps').innerHTML=STEPS.map((n,i)=>`<li><button type="button" data-s="${i+1}" class="${i+1<step?'done':''}"${i+1===step?' aria-current="step"':''}><i>${i+1<step?'✓':i+1}</i>${n}</button></li>`).join('');
+  document.querySelectorAll('[data-step]').forEach(p=>p.hidden=+p.dataset.step!==step);
+  $('prevS').disabled=step===1;$('nextS').textContent=step===5?'Save build':'Next: '+STEPS[step]}
+function goStep(n){step=Math.max(1,Math.min(5,n));stepsUI();saveDraft()}
+$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)goStep(+b.dataset.s)});
+$('prevS').addEventListener('click',()=>goStep(step-1));
+$('nextS').addEventListener('click',()=>{if(step===5)saveBuild();else goStep(step+1)});
+
+// ---------- Rig ----------
+function tiersUI(){$('tiers').innerHTML=TIERS.map(([k,l])=>{const r=rigFor(S,k),o=plan({...S,gpu:r.gpu,rate:r.rate});
+    return `<button type="button" class="tier" data-t="${k}" aria-pressed="${S.tier===k}"><b>${l}</b><span class="p">${money(r.total)}${r.unknown?'+':''}</span><span>${esc(GPUS[r.gpu].n)}</span><span>${hrs(o.cost.gpuH)} GPU time per run · ${money(o.cost.total)} for 3 runs</span></button>`}).join('')}
+$('tiers').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tier=b.dataset.t;update()});
+function rigUI(){const r=curRig(),o=plan(S),c=o.cost,all=r.total+c.total,pct=all/S.bud;
+  $('rigSeg').innerHTML=TIERS.map(([k,l])=>`<button type="button" data-t="${k}" aria-pressed="${S.tier===k}">${l}</button>`).join('');
+  $('bom').innerHTML=r.items.map(([role,item,p,info])=>`<div class="bomr"><span class="role">${esc(role)}</span><span>${esc(item)}</span><span class="pr">${p===null?(info?'—':'check'):money(p)}</span></div>`).join('');
+  $('rigTotal').textContent=money(r.total)+(r.unknown?'+':'');
+  $('rigTrain').textContent=`${hrs(c.gpuH)} GPU time per run on ${GPUS[r.gpu].n}. ${S.tier==='cloud'?'Cloud cost':'Electricity'} for 3 runs: ${money(c.total)}.`;
+  const m=$('rigMeter');m.classList.toggle('over',pct>1);m.firstElementChild.style.width=Math.min(100,pct*100).toFixed(1)+'%';
+  $('rigBud').textContent=pct>1?`Over your ${money(S.bud)} budget by ${money(all-S.bud)}. Try a lower tier or the cloud.`:`Hardware plus training is ${Math.round(pct*100)}% of your ${money(S.bud)} budget.`+(r.unknown?` ${r.unknown} item${r.unknown>1?'s':''} still to price.`:'');
+  $('rigNote').textContent=r.note||'';$('rigNote').hidden=!r.note;
+  if(c.gpus>1)$('rigTrain').textContent+=` Needs ~${Math.round(c.mem)} GB of GPU memory, so ${c.gpus} GPUs: consider the cloud tier.`}
+$('rigSeg').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tier=b.dataset.t;update()});
+
+// ---------- Deploy ----------
+function deployUI(){const r=curRig(),edge=r.items.find(i=>i[0]==='Edge'),L=[];
+  if(S.dom==='robot'){L.push(['Export','Save the policy checkpoint with its normalization stats; export to ONNX, then TensorRT FP16 on Jetson.'],['Control loop',S.task==='loco'?'Run the policy at 50 Hz with joint PD control at 200 Hz or faster.':'Run at the rate you recorded demos (30–50 Hz); action chunking hides inference time.'],['Test in sim first','Load the policy in VELA (Simulation → Live training → Run policy) before it touches hardware.'],['Safety','E-stop within reach, joint and workspace limits, slow mode for the first runs.'],['Measure','Success rate over 20–50 real trials per condition, not training loss.']);if(edge)L.splice(1,0,['Onboard compute',edge[1]])}
+  else if(S.dom==='vision')L.push(['Export','ONNX → TensorRT FP16 or INT8; benchmark FPS on the target device.'],['Thresholds','Tune confidence per class on validation data for your precision and recall needs.'],['Monitor','Log low-confidence frames and relabel them each month.']);
+  else L.push(['Serve',S.dep==='cloud'?'vLLM or TGI behind an API, with prompt caching.':'Quantize to 4-bit (GGUF or AWQ); run with llama.cpp or MLC.'],['Guardrails','Keep the eval set as a regression test; rerun it on every new checkpoint.'],['Monitor','Sample real conversations weekly and add failures to the training set.']);
+  if(S.dom==='llm'&&S.dep!=='cloud')L.push(['Big MoE on your own machine','Colibrì runs frontier MoE models such as GLM-5.2 (744B) by streaming experts from NVMe, with about 25 GB of RAM and ~400 GB of fast SSD. Expect much lower speed than GPU serving; good for private, occasional use.']);
+  if(S.pri!=='quality')L.push(['Smaller, faster model','Distill the trained model into a smaller student, then quantize. Usually keeps most of the accuracy at a fraction of the inference cost.']);
+  if(S.pri==='latency')L.push(['Speed-ups','Speculative decoding or multi-token prediction heads, KV-cache reuse, and batching.']);
+  $('deployOut').innerHTML=`<ul class="dl">${L.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul>`}
+
+// ---------- Builds library ----------
+const F={dom:'all',where:'any',bud:'any'};
+const FD=[['all','All'],['robot','Robotics'],['vision','Vision'],['llm','LLM'],['mm','VLM']],FW=[['any','Anywhere'],['home','Home rig'],['cloud','Cloud']],FB=[['any','Any budget'],['1000','Under $1k'],['3000','Under $3k']];
+const chipRow=(id,list,key)=>{$(id).innerHTML=list.map(([k,l])=>`<button type="button" class="chip" data-k="${key}" data-v="${k}" aria-pressed="${F[key]===k}">${l}</button>`).join('')};
+function metaOf(s){const r=rigFor(s,s.tier),o=plan({...s,gpu:r.gpu,rate:r.rate});const d=DOMS.find(x=>x[0]===s.dom)[1].replace(/ \(.*\)/,'');
+  return {line:`${s.dom==='robot'?(ROBOTS.find(x=>x[0]===s.robot)||['',''])[1]:d} · ${o.title.split(/[,:(]/)[0].replace(/^(Fine-tune|Imitation learning with|Supervised fine-tuning with) /,'')} · ${GPUS[r.gpu].n.replace(' (cloud)',' cloud')}`,text:(s.name+' '+s.desc+' '+o.title+' '+GPUS[r.gpu].n+' '+(s.robot||'')).toLowerCase(),cost:r.total}}
+function pass(s){const q=$('bSearch').value.trim().toLowerCase(),m=metaOf(s);
+  return (F.dom==='all'||s.dom===F.dom)&&(F.where==='any'||(F.where==='cloud')===(s.tier==='cloud'))&&(F.bud==='any'||s.bud<=+F.bud)&&(!q||q.split(/\s+/).every(w=>m.text.includes(w)))}
+let undo=null;
+function libUI(){chipRow('fDom',FD,'dom');chipRow('fWhere',FW,'where');chipRow('fBud',FB,'bud');
+  const mine=BUILDS.filter(b=>pass(b.s)),ex=EXAMPLES.filter(e=>pass(e.s));
+  $('libCount').textContent=`${BUILDS.length} saved · ${EXAMPLES.length} examples`;
+  const card=(b,isEx)=>{const m=metaOf(b.s);return `<div class="bi${isEx?' ex':''}${curId===b.id?' cur':''}"><button type="button" class="open" data-open="${b.id}"><b>${esc(b.s.name||'Untitled build')}</b><span>${esc(m.line)}</span>${isEx?'':`<small>Saved ${esc(new Date(b.savedAt).toLocaleDateString('en-US',{month:'short',day:'numeric'}))}</small>`}</button>${isEx?'':`<button type="button" class="del" data-del="${b.id}" aria-label="Delete ${esc(b.s.name||'build')}">×</button>`}</div>`};
+  $('savedList').innerHTML=(undo?`<div class="empty">Deleted “${esc(undo.b.s.name||'build')}”. <button type="button" class="btn sm" id="undoB">Undo</button></div>`:'')+(mine.map(b=>card(b,false)).join('')||(!undo?`<div class="empty">${BUILDS.length?'No saved builds match these filters.':'Nothing saved yet. Save a build to keep it here.'}</div>`:''));
+  $('exList').innerHTML=ex.map(e=>card(e,true)).join('')||'<div class="empty">No examples match. Clear a filter.</div>'}
+document.querySelector('.lib').addEventListener('click',e=>{
+  const c=e.target.closest('[data-k]');if(c){F[c.dataset.k]=c.dataset.v;libUI();return}
+  const o=e.target.closest('[data-open]');if(o){const b=BUILDS.find(x=>x.id===o.dataset.open)||EXAMPLES.find(x=>x.id===o.dataset.open);if(!b)return;
+    S={...BASE,...b.s};curId=b.id.startsWith('ex')?null:b.id;if(!curId)S.name=b.s.name+' (copy)';fill();update();goStep(curId?4:1);addMsg('assistant',`Loaded **${b.s.name}**. ${curId?'':'It is a copy of an example, so saving makes it yours. '}Tell me what to change.`);return}
+  const d=e.target.closest('[data-del]');if(d){const i=BUILDS.findIndex(x=>x.id===d.dataset.del);if(i<0)return;undo={b:BUILDS[i],i};BUILDS.splice(i,1);saveBuilds();if(curId===undo.b.id)curId=null;libUI();savedState();clearTimeout(undo.t);undo.t=setTimeout(()=>{undo=null;libUI()},8000);return}
+  if(e.target.id==='undoB'&&undo){BUILDS.splice(undo.i,0,undo.b);saveBuilds();clearTimeout(undo.t);undo=null;libUI();savedState()}});
+$('bSearch').addEventListener('input',libUI);
+function savedState(){const b=BUILDS.find(x=>x.id===curId);$('saveSt').textContent=!b?'Not saved':JSON.stringify(pick(b.s))===JSON.stringify(pick(S))?'Saved':'Unsaved changes'}
+function saveBuild(){read();if(!S.name)S.name=(DOMS.find(x=>x[0]===S.dom)[1].split(' ')[0])+' build';
+  let b=BUILDS.find(x=>x.id===curId);if(b){b.s=pick(S);b.savedAt=Date.now()}else{b={id:'b'+Date.now().toString(36),s:pick(S),savedAt:Date.now()};BUILDS.unshift(b);curId=b.id}
+  saveBuilds();fill();libUI();savedState();saveDraft()}
+$('saveB').addEventListener('click',saveBuild);
+$('dupB').addEventListener('click',()=>{read();curId=null;S.name=(S.name||'Build')+' (copy)';fill();saveBuild()});
+$('newB').addEventListener('click',()=>{S={...BASE,name:'',desc:'',goal:''};curId=null;fill();update();goStep(1);location.hash='#build';addMsg('assistant','New build. What do you want to make? Describe the robot or model, your data, and your budget.')});
+$('bkCopy').addEventListener('click',async()=>{const j=JSON.stringify(BUILDS);try{await navigator.clipboard.writeText(j);$('bkSt').textContent=`Copied ${BUILDS.length} builds.`}catch(e){$('bkIn').value=j;$('bkIn').select();$('bkSt').textContent='Select all in the box and copy.'}});
+$('bkImport').addEventListener('click',()=>{try{const a=JSON.parse($('bkIn').value);if(!Array.isArray(a))throw 0;let n=0;
+  for(const b of a)if(b&&b.s&&TASKS[b.s.dom]&&!BUILDS.some(x=>x.id===b.id)){BUILDS.push({id:String(b.id||'b'+Math.random().toString(36).slice(2)),s:{...BASE,...pick(b.s)},savedAt:+b.savedAt||Date.now()});n++}
+  saveBuilds();libUI();$('bkSt').textContent=`Imported ${n} build${n===1?'':'s'}.`}catch(e){$('bkSt').textContent='That is not a Bullet-Train builds JSON.'}});
+
+// ---------- Chat: talk through the build; the AI can change fields ----------
+const CHAT=[];
+const ALLOWED={dom:DOMS.map(d=>d[0]),robot:ROBOTS.map(r=>r[0]),tier:TIERS.map(t=>t[0]),own:OWN.map(o=>o[0]),lab:['labeled','unlabeled','pairs','demos','sim'],dep:['cloud','edge','robot'],pri:['quality','latency','cost'],cgpu:Object.keys(CLOUD)};
+const LABEL={dom:'domain',robot:'robot type',tier:'tier',own:'your GPU',lab:'training material',dep:'runs on',pri:'optimize for',task:'task',size:'amount',len:'length',bud:'budget',name:'name',desc:'description',goal:'outcome',cgpu:'cloud GPU'};
+function applyUpdates(u){const changed=[];if(!u||typeof u!=='object')return changed;
+  if(u.dom&&ALLOWED.dom.includes(u.dom)&&u.dom!==S.dom){S.dom=u.dom;S.len=UNIT[S.dom][2];S.lab=UNIT[S.dom][3];changed.push('domain')}
+  for(const [k,v] of Object.entries(u)){if(k==='dom')continue;
+    if(ALLOWED[k]&&ALLOWED[k].includes(v)){if(S[k]!==v){S[k]=v;changed.push(LABEL[k]);if(k==='robot'&&!u.task)robotDefaults()}}
+    else if(k==='task'&&TASKS[S.dom].some(t=>t[0]===v)){if(S.task!==v){S.task=v;changed.push('task')}}
+    else if(['size','len','bud'].includes(k)&&isFinite(+v)&&+v>=0){const n=k==='bud'?Math.min(30000,Math.max(100,Math.round(+v))):Math.round(+v);if(S[k]!==n){S[k]=n;changed.push(LABEL[k])}}
+    else if(['name','desc','goal'].includes(k)&&typeof v==='string'&&v.trim()){S[k]=v.trim().slice(0,300);changed.push(LABEL[k])}}
+  if(changed.length){fill();update()}return changed}
+// Offline fallback: pick up obvious facts from the message.
+function localParse(t){const s=t.toLowerCase(),u={};
+  const rx=[[/two arms|bimanual|both arms/,{dom:'robot',robot:'bimanual'}],[/\barm\b|so-?101|pick|grasp|sort/,{dom:'robot',robot:'arm',task:'manip'}],[/quadruped|go2|dog robot|four.?leg/,{dom:'robot',robot:'quad',task:'loco',lab:'sim'}],[/humanoid|g1|biped/,{dom:'robot',robot:'humanoid',task:'loco',lab:'sim'}],[/mobile|rover|navigat|patrol|lekiwi/,{dom:'robot',robot:'mobile',task:'nav'}],
+    [/\bmoe\b|744b|glm|deepseek|kimi/,{dom:'llm',task:'chat',dep:'edge'}],[/chatbot|assistant|llm|language model/,{dom:'llm',task:'chat'}],[/reason|math/,{dom:'llm',task:'reason'}],[/defect|detect|camera|yolo/,{dom:'vision',task:'det'}],[/classif/,{dom:'vision',task:'cls'}],[/invoice|document|ocr/,{dom:'mm',task:'vqa'}]];
+  for(const [r,v] of rx)if(r.test(s)){Object.assign(u,v);break}
+  const b=s.match(/\$\s?([\d,.]+)\s?(k)?/);if(b)u.bud=parseFloat(b[1].replace(/,/g,''))*(b[2]?1000:1);
+  const d=s.match(/(\d[\d,]*)\s*(demos|demonstrations|episodes|examples|images)/);if(d)u.size=+d[1].replace(/,/g,'');
+  if(/cloud|rent/.test(s))u.tier='cloud';else if(/at home|home/.test(s)&&S.tier==='cloud')u.tier='pro';
+  for(const [k] of OWN)if(k!=='none'&&s.includes(k.replace('rtx','')))u.own=k;
+  return u}
+function ctx(){const r=curRig(),o=plan(S),c=o.cost;
+  return `CURRENT BUILD (JSON): ${JSON.stringify(pick(S))}
+Allowed values: dom ${ALLOWED.dom.join('|')}; robot ${ALLOWED.robot.join('|')}; task for this domain ${TASKS[S.dom].map(t=>t[0]).join('|')}; tier ${ALLOWED.tier.join('|')}; own ${ALLOWED.own.join('|')}; lab ${ALLOWED.lab.join('|')}; dep ${ALLOWED.dep.join('|')}; pri ${ALLOWED.pri.join('|')}; bud number in USD; size, len numbers.
+RIG (${S.tier}): ${r.items.map(i=>`${i[0]}: ${i[1]}${typeof i[2]==='number'?' $'+i[2]:''}`).join('; ')}. Hardware total $${r.total}.
+PLAN: ${o.title}. ${hrs(c.gpuH)} GPU time per run on ${GPUS[r.gpu].n}; $${c.total.toFixed(2)} for 3 runs.`+(typeof newsCtx==='function'?newsCtx():'')}
+const CHAT_RULES=`You are Bullet-Train's build assistant for deep learning, LLMs, vision and robots, including home training rigs (GPUs, robot kits, cameras, controllers, edge boards). Answer in under 150 words, plainly, with concrete numbers from the context. Weigh accuracy, speed, training method, training and inference hardware, and cost together; favor the cheapest path only when the user asks for it or the build's pri is cost. Mention efficiency options (distillation, quantization, LoRA, MoE offloading such as Colibrì) when they fit the goal. Never invent products, prices, papers or results; say when something needs checking. When the user's message means the build should change, end your reply with one fenced block exactly like:
+\`\`\`build
+{"robot":"bimanual","bud":2500}
+\`\`\`
+containing only the fields to change, using only the allowed values. If nothing should change, add no block.`;
+function addMsg(role,text,changed){CHAT.push({role,content:text});const d=document.createElement('div');d.className='msg '+role;
+  if(role==='user')d.textContent=text;else d.innerHTML=md(text)+(changed&&changed.length?`<div class="upd">Updated ${esc(changed.join(', '))}</div>`:'');
+  $('msgs').appendChild(d);$('msgs').scrollTop=$('msgs').scrollHeight;return d}
+const splitBlock=t=>{const m=t.match(/```build\s*([\s\S]*?)```/);let u=null;if(m){try{u=JSON.parse(m[1])}catch(e){}}return {text:t.replace(/```build[\s\S]*?(```|$)/,'').trim(),u}};
+let chatBusy=false;
+async function sendChat(text){if(chatBusy||!text.trim())return;chatBusy=true;$('chatGo').disabled=true;addMsg('user',text);
+  const hist=CHAT.slice(-12).map(m=>`${m.role==='user'?'User':'Assistant'}: ${m.content}`).join('\n');
+  const bubble=addMsg('assistant','…');CHAT.pop();let full='';
+  const show=()=>{bubble.innerHTML=md(splitBlock(full).text||'…')};
+  try{
+    if(API){const r=await api('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:CHAT.slice(-12),context:ctx()})});
+      const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+      for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
+        while((k=buf.indexOf('\n\n'))>=0){const line=buf.slice(0,k);buf=buf.slice(k+2);if(!line.startsWith('data: '))continue;const ev=JSON.parse(line.slice(6));
+          if(ev.type==='text'){full+=ev.t;show()}if(ev.type==='error')full+='\n\n(Error: '+ev.error+')'}}}
+    else{const s=await sampler();
+      if(s){const res=await s(`${CHAT_RULES}\n\n${ctx()}\n\nCONVERSATION\n${hist}\n\nReply to the last user message.`,{modelTier:'default',cache:false,onText:({text:t})=>{full=t;show()}});full=res.text}
+      else{const u=localParse(text),ch=applyUpdates(u);
+        full=!ch.length&&Object.keys(u).length?'Your build already matches that. Look at the Deploy step for inference options, or connect the Bullet-Train API for a full AI conversation.':ch.length?`Got it. I set ${ch.join(', ')} from your message. The steps and the rig on the right now reflect that; check the Hardware step for tiers. Connect the Bullet-Train API for a full AI conversation.`:'I could not pick out build details from that. Try naming the robot or model, your data, and a budget, like “two arms folding towels, 300 demos, $2,500”. Connect the Bullet-Train API for a full AI conversation.';
+        bubble.remove();addMsg('assistant',full,ch);return}}
+    const {text:clean,u}=splitBlock(full),ch=applyUpdates(u);bubble.remove();addMsg('assistant',clean||'Done.',ch)}
+  catch(e){bubble.remove();addMsg('assistant',e.code==='not_granted'?'Claude access was not granted for this page.':e.code==='rate_limited'?'Rate limited. Try again in a minute.':'Something went wrong: '+(e.message||e))}
+  finally{chatBusy=false;$('chatGo').disabled=false}}
+$('chatF').addEventListener('submit',e=>{e.preventDefault();const t=$('chatIn').value;$('chatIn').value='';sendChat(t)});
+const SUGG=['Teach an arm to sort parts at home','Make a quadruped walk in simulation','Run a 744B MoE model on my own PC','Could I skip buying a GPU and rent instead?'];
+$('sugg').innerHTML=SUGG.map(t=>`<button type="button" class="chip">${esc(t)}</button>`).join('');
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sendChat(b.textContent)});
+
+
+// ---------- RAG: latest news, retrieved and fed to the assistant ----------
+const TOPICS=[['ai','All AI','large language model','cs.LG'],['robotics','Robotics','robot learning','cs.RO'],['llm','LLMs','LLM','cs.CL'],['vision','Vision','computer vision','cs.CV'],['efficient','Efficient inference','inference efficiency quantization','cs.LG']];
+let ragTopic='ai',NEWS=[];
+const FEATURED=[
+ {source:'Featured repo',title:'Colibrì: frontier MoE models from NVMe',date:'2026-07',summary:'Pure C inference engine by JustVugg (Apache-2.0). Runs GLM-5.2, a 744B MoE that activates about 40B parameters per token, on a machine with ~25 GB of RAM by keeping dense weights in memory and streaming experts from disk. Slower than GPU serving, but private and on hardware you own.',url:'https://github.com/JustVugg/colibri',topics:['ai','llm','efficient']},
+ {source:'Featured paper',title:'LingBot-VLA: a pragmatic VLA foundation model',date:'2026-01',summary:'VLA trained on about 20,000 hours of real manipulation data from 9 robot platforms, with open code and checkpoints.',url:'https://arxiv.org/abs/2601.18692',topics:['ai','robotics']},
+ {source:'Featured paper',title:'VLA Foundry: one framework for LLM, VLM and VLA training',date:'2026-04',summary:'Toyota Research Institute’s open-source codebase that trains language, vision-language and vision-language-action models end to end.',url:'https://arxiv.org/abs/2604.19728',topics:['ai','robotics']},
+ {source:'Featured guide',title:'Open-weight LLMs and their licences, December 2026',date:'2026-12',summary:'Which open-weight flagships allow commercial use, and how their active and total parameter counts compare.',url:'https://www.secondtalent.com/resources/open-weight-llms/',topics:['ai','llm']}];
+$('ragTopics').innerHTML=TOPICS.map(([k,l])=>`<button type="button" class="chip" data-t="${k}" aria-pressed="${k===ragTopic}">${l}</button>`).join('');
+$('ragTopics').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;ragTopic=b.dataset.t;document.querySelectorAll('#ragTopics .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.t===ragTopic));loadNews()});
+$('ragRefresh').addEventListener('click',loadNews);
+function newsGroups(groups){let html='';for(const [name,list] of Object.entries(groups)){if(!list.length)continue;html+=`<div class="grp2"><h4>${esc(name)}</h4><div class="res">${list.map(r=>{const u=safeUrl(r.url),meta=[r.source,r.date,r.points!=null?r.points+' points':'',r.upvotes!=null?r.upvotes+' upvotes':'',r.stars!=null?r.stars.toLocaleString('en-US')+' stars':''].filter(Boolean).join(' · ');
+  return `<div class="it">${u?`<a class="t" href="${esc(u)}">${esc(r.title)}</a>`:`<b>${esc(r.title)}</b>`}<span class="m">${esc(meta)}</span>${r.summary?`<p>${esc(String(r.summary).slice(0,240))}${String(r.summary).length>240?'…':''}</p>`:''}</div>`}).join('')}</div></div>`}return html}
+async function loadNews(){const feat=FEATURED.filter(f=>f.topics.includes(ragTopic));
+  $('ragFeat').innerHTML=feat.map(r=>`<div class="it"><a class="t" href="${esc(r.url)}">${esc(r.title)}</a><span class="m">${esc(r.source)} · ${esc(r.date)}</span><p>${esc(r.summary)}</p></div>`).join('')||'<p class="hint">No featured items for this topic.</p>';
+  NEWS=feat.slice();
+  if(!API){$('ragOut').innerHTML='';$('ragNote').hidden=false;$('ragNote').textContent='Showing featured items only. Connect your Bullet-Train API for live papers from Hugging Face and arXiv, Hacker News discussions and new GitHub repos.';return}
+  $('ragNote').hidden=true;$('ragOut').innerHTML='<p class="hint">Fetching the latest…</p>';
+  try{const j=await (await api('/api/news?topic='+encodeURIComponent(ragTopic))).json();
+    const label={hf_daily:'Papers trending today',arxiv_latest:'New on arXiv',hn:'Discussions',github_new:'New repos'};const groups={},errs=[];
+    for(const [k,v] of Object.entries(j)){groups[label[k]||k]=v.items||[];if(v.error)errs.push((label[k]||k)+': '+v.error)}
+    NEWS=feat.concat(...Object.values(groups));$('ragOut').innerHTML=newsGroups(groups)||'<p class="hint">Nothing new found for this topic.</p>';
+    if(errs.length){$('ragNote').hidden=false;$('ragNote').textContent='Some sources failed: '+errs.join('; ')}}
+  catch(e){$('ragOut').innerHTML='';$('ragNote').hidden=false;$('ragNote').textContent=`Could not reach the API (${e.message}). Featured items are still shown.`}}
+const newsCtx=()=>$('ragUse').checked&&NEWS.length?'\nLATEST NEWS (retrieved; cite by URL when relevant): '+NEWS.slice(0,8).map(n=>`${n.title} (${n.date||'recent'}) ${safeUrl(n.url)}`).join(' | '):'';
+// ===================== Explore catalog: domains → subtopics → models → papers =====================
+// Lead authors only (full author lists on arXiv). Org names stand in for very large author lists.
+const PP={
+'2304.13705':['Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware (ACT, ALOHA)',2023,['Tony Z. Zhao','Vikash Kumar','Sergey Levine','Chelsea Finn']],
+'2401.02117':['Mobile ALOHA: Learning Bimanual Mobile Manipulation with Low-Cost Whole-Body Teleoperation',2024,['Zipeng Fu','Tony Z. Zhao','Chelsea Finn']],
+'2303.04137':['Diffusion Policy: Visuomotor Policy Learning via Action Diffusion',2023,['Cheng Chi','Siyuan Feng','Yilun Du','Shuran Song']],
+'2403.03954':['3D Diffusion Policy',2024,['Yanjie Ze','Huazhe Xu']],
+'2410.24164':['π0: A Vision-Language-Action Flow Model for General Robot Control',2024,['Kevin Black','Physical Intelligence']],
+'2504.16054':['π0.5: a Vision-Language-Action Model with Open-World Generalization',2025,['Physical Intelligence','Kevin Black']],
+'2212.06817':['RT-1: Robotics Transformer for Real-World Control at Scale',2022,['Anthony Brohan','Google Robotics']],
+'2307.15818':['RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control',2023,['Anthony Brohan','Google DeepMind']],
+'2406.09246':['OpenVLA: An Open-Source Vision-Language-Action Model',2024,['Moo Jin Kim','Karl Pertsch','Percy Liang','Sergey Levine','Chelsea Finn']],
+'2405.12213':['Octo: An Open-Source Generalist Robot Policy',2024,['Octo Model Team','Dibya Ghosh','Homer Walke','Karl Pertsch','Sergey Levine']],
+'2503.14734':['GR00T N1: An Open Foundation Model for Generalist Humanoid Robots',2025,['NVIDIA']],
+'2506.01844':['SmolVLA: A Vision-Language-Action Model for Affordable and Efficient Robotics',2025,['Mustafa Shukor','Hugging Face']],
+'2601.18692':['A Pragmatic VLA Foundation Model (LingBot-VLA)',2026,['Wei Wu','Fan Lu','Yunnan Wang','Kecheng Zheng']],
+'2604.19728':['VLA Foundry: A Unified Framework for Training Vision-Language-Action Models',2026,['Jean Mercat','Sedrick Keh','Toyota Research Institute']],
+'2310.08864':['Open X-Embodiment: Robotic Learning Datasets and RT-X Models',2023,['Open X-Embodiment Collaboration']],
+'2403.12945':['DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset',2024,['Alexander Khazatsky','Karl Pertsch','Chelsea Finn']],
+'2303.03378':['PaLM-E: An Embodied Multimodal Language Model',2023,['Danny Driess','Pete Florence','Google']],
+'2109.11978':['Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning',2021,['Nikita Rudin','David Hoeller','Marco Hutter']],
+'2309.14341':['Extreme Parkour with Legged Robots',2023,['Xuxin Cheng','Kexin Shi','Ananye Agarwal','Deepak Pathak']],
+'2306.14846':['ViNT: A Foundation Model for Visual Navigation',2023,['Dhruv Shah','Ajay Sridhar','Sergey Levine']],
+'2310.07896':['NoMaD: Goal Masked Diffusion Policies for Navigation and Exploration',2023,['Ajay Sridhar','Dhruv Shah','Sergey Levine']],
+'1512.03385':['Deep Residual Learning for Image Recognition (ResNet)',2015,['Kaiming He','Xiangyu Zhang','Shaoqing Ren','Jian Sun']],
+'2010.11929':['An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale (ViT)',2020,['Alexey Dosovitskiy','Lucas Beyer','Neil Houlsby']],
+'2201.03545':['A ConvNet for the 2020s (ConvNeXt)',2022,['Zhuang Liu','Saining Xie']],
+'2103.14030':['Swin Transformer: Hierarchical Vision Transformer using Shifted Windows',2021,['Ze Liu','Han Hu']],
+'2104.14294':['Emerging Properties in Self-Supervised Vision Transformers (DINO)',2021,['Mathilde Caron','Armand Joulin']],
+'2304.07193':['DINOv2: Learning Robust Visual Features without Supervision',2023,['Maxime Oquab','Piotr Bojanowski']],
+'2111.06377':['Masked Autoencoders Are Scalable Vision Learners (MAE)',2021,['Kaiming He','Xinlei Chen','Ross Girshick']],
+'2002.05709':['A Simple Framework for Contrastive Learning of Visual Representations (SimCLR)',2020,['Ting Chen','Geoffrey Hinton']],
+'1506.02640':['You Only Look Once: Unified, Real-Time Object Detection (YOLO)',2015,['Joseph Redmon','Ross Girshick','Ali Farhadi']],
+'2005.12872':['End-to-End Object Detection with Transformers (DETR)',2020,['Nicolas Carion','Francisco Massa','Sergey Zagoruyko']],
+'2304.08069':['DETRs Beat YOLOs on Real-time Object Detection (RT-DETR)',2023,['Yian Zhao','Jie Chen']],
+'2303.05499':['Grounding DINO: Marrying DINO with Grounded Pre-Training for Open-Set Object Detection',2023,['Shilong Liu','Lei Zhang']],
+'1703.06870':['Mask R-CNN',2017,['Kaiming He','Georgia Gkioxari','Piotr Dollár','Ross Girshick']],
+'2304.02643':['Segment Anything',2023,['Alexander Kirillov','Ross Girshick']],
+'2408.00714':['SAM 2: Segment Anything in Images and Videos',2024,['Nikhila Ravi','Christoph Feichtenhofer']],
+'2103.00020':['Learning Transferable Visual Models From Natural Language Supervision (CLIP)',2021,['Alec Radford','Ilya Sutskever']],
+'2303.15343':['Sigmoid Loss for Language Image Pre-Training (SigLIP)',2023,['Xiaohua Zhai','Lucas Beyer']],
+'2304.08485':['Visual Instruction Tuning (LLaVA)',2023,['Haotian Liu','Chunyuan Li','Yong Jae Lee']],
+'2311.06242':['Florence-2: Advancing a Unified Representation for a Variety of Vision Tasks',2023,['Bin Xiao','Lu Yuan']],
+'2003.08934':['NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis',2020,['Ben Mildenhall','Pratul P. Srinivasan','Ren Ng']],
+'2308.04079':['3D Gaussian Splatting for Real-Time Radiance Field Rendering',2023,['Bernhard Kerbl','George Drettakis']],
+'2108.10470':['Isaac Gym: High Performance GPU-Based Physics Simulation For Robot Learning',2021,['Viktor Makoviychuk','NVIDIA']],
+'2106.13281':['Brax: A Differentiable Physics Engine for Large Scale Rigid Body Simulation',2021,['C. Daniel Freeman','Google']],
+'2502.08844':['MuJoCo Playground',2025,['Kevin Zakka','Google DeepMind']],
+'1703.06907':['Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World',2017,['Josh Tobin','Pieter Abbeel']],
+'1808.00177':['Learning Dexterous In-Hand Manipulation',2018,['OpenAI']],
+'1803.10122':['World Models',2018,['David Ha','Jürgen Schmidhuber']],
+'2301.04104':['Mastering Diverse Domains through World Models (DreamerV3)',2023,['Danijar Hafner','Timothy Lillicrap']],
+'2402.15391':['Genie: Generative Interactive Environments',2024,['Jake Bruce','Tim Rocktäschel','Google DeepMind']],
+'2310.17596':['MimicGen: A Data Generation System for Scalable Robot Learning using Human Demonstrations',2023,['Ajay Mandlekar','Dieter Fox']],
+'1706.03762':['Attention Is All You Need',2017,['Ashish Vaswani','Noam Shazeer','Niki Parmar','Jakob Uszkoreit']],
+'2101.03961':['Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity',2021,['William Fedus','Barret Zoph','Noam Shazeer']],
+'2401.04088':['Mixtral of Experts',2024,['Albert Q. Jiang','Mistral AI']],
+'2412.19437':['DeepSeek-V3 Technical Report',2024,['DeepSeek-AI']],
+'2407.21783':['The Llama 3 Herd of Models',2024,['Llama Team, AI @ Meta']],
+'2001.08361':['Scaling Laws for Neural Language Models',2020,['Jared Kaplan','Sam McCandlish','Dario Amodei']],
+'2203.15556':['Training Compute-Optimal Large Language Models (Chinchilla)',2022,['Jordan Hoffmann','Sebastian Borgeaud','Laurent Sifre']],
+'2106.09685':['LoRA: Low-Rank Adaptation of Large Language Models',2021,['Edward J. Hu','Yelong Shen','Weizhu Chen']],
+'2305.14314':['QLoRA: Efficient Finetuning of Quantized LLMs',2023,['Tim Dettmers','Artidoro Pagnoni','Ari Holtzman','Luke Zettlemoyer']],
+'2203.02155':['Training Language Models to Follow Instructions with Human Feedback (InstructGPT)',2022,['Long Ouyang','Jeff Wu','Ryan Lowe']],
+'2305.18290':['Direct Preference Optimization: Your Language Model is Secretly a Reward Model',2023,['Rafael Rafailov','Archit Sharma','Eric Mitchell','Chelsea Finn']],
+'2402.03300':['DeepSeekMath: Pushing the Limits of Mathematical Reasoning (introduces GRPO)',2024,['Zhihong Shao','DeepSeek-AI']],
+'2501.12948':['DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning',2025,['DeepSeek-AI']],
+'2005.11401':['Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',2020,['Patrick Lewis','Ethan Perez','Douwe Kiela']],
+'2006.11239':['Denoising Diffusion Probabilistic Models',2020,['Jonathan Ho','Ajay Jain','Pieter Abbeel']],
+'2112.10752':['High-Resolution Image Synthesis with Latent Diffusion Models',2021,['Robin Rombach','Andreas Blattmann','Björn Ommer']],
+'2212.09748':['Scalable Diffusion Models with Transformers (DiT)',2022,['William Peebles','Saining Xie']],
+'2210.02747':['Flow Matching for Generative Modeling',2022,['Yaron Lipman','Ricky T. Q. Chen']],
+'1312.5602':['Playing Atari with Deep Reinforcement Learning (DQN)',2013,['Volodymyr Mnih','David Silver']],
+'1707.06347':['Proximal Policy Optimization Algorithms',2017,['John Schulman','Filip Wolski','Prafulla Dhariwal','Alec Radford','Oleg Klimov']],
+'1801.01290':['Soft Actor-Critic',2018,['Tuomas Haarnoja','Pieter Abbeel','Sergey Levine']],
+'1503.02531':['Distilling the Knowledge in a Neural Network',2015,['Geoffrey Hinton','Oriol Vinyals','Jeff Dean']],
+'2205.14135':['FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness',2022,['Tri Dao','Christopher Ré']],
+'1910.02054':['ZeRO: Memory Optimizations Toward Training Trillion Parameter Models',2019,['Samyam Rajbhandari','Yuxiong He']],
+'2211.17192':['Fast Inference from Transformers via Speculative Decoding',2022,['Yaniv Leviathan','Matan Kalman','Yossi Matias']],
+'2210.17323':['GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers',2022,['Elias Frantar','Dan Alistarh']],
+'2306.00978':['AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration',2023,['Ji Lin','Song Han']],
+'2309.06180':['Efficient Memory Management for Large Language Model Serving with PagedAttention (vLLM)',2023,['Woosuk Kwon','Ion Stoica']],
+'2212.04356':['Robust Speech Recognition via Large-Scale Weak Supervision (Whisper)',2022,['Alec Radford','Jong Wook Kim','Ilya Sutskever']],
+'2006.11477':['wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations',2020,['Alexei Baevski','Michael Auli']],
+'2212.10156':['Planning-oriented Autonomous Driving (UniAD)',2022,['Yihan Hu','Hongyang Li']],
+'2203.17270':['BEVFormer: Learning Bird’s-Eye-View Representation from Multi-Camera Images',2022,['Zhiqi Li','Jifeng Dai']]};
+
+const M=(name,org,papers,extra={})=>({name,org,papers,...extra});
+const TAXO=[
+ {id:'robotics',name:'Robotics',blurb:'Policies that turn camera images and robot state into actions, and the data and training recipes behind them.',subs:[
+  {id:'vla',name:'Vision-language-action (VLA)',blurb:'Pretrained vision-language models extended to output robot actions, so a robot can follow instructions across tasks.',build:{dom:'robot',robot:'arm',task:'lang',lab:'demos'},models:[
+    M('RT-1 / RT-2','Google DeepMind',['2212.06817','2307.15818']),M('OpenVLA','Stanford, Berkeley, TRI',['2406.09246'],{repo:'openvla/openvla'}),M('Octo','Berkeley and partners',['2405.12213']),
+    M('π0 / π0.5','Physical Intelligence',['2410.24164','2504.16054'],{repo:'Physical-Intelligence/openpi'}),M('GR00T N1','NVIDIA',['2503.14734'],{repo:'NVIDIA/Isaac-GR00T'}),M('SmolVLA','Hugging Face',['2506.01844'],{repo:'huggingface/lerobot'}),
+    M('LingBot-VLA','Robbyant',['2601.18692'],{repo:'robbyant/lingbot-vla'}),M('VLA Foundry','Toyota Research Institute',['2604.19728'])]},
+  {id:'diffusion',name:'Diffusion and flow policies',blurb:'Generate action sequences by denoising, which handles demos with several valid ways to do a task.',build:{dom:'robot',robot:'arm',task:'manip',lab:'demos',size:200},models:[
+    M('Diffusion Policy','Columbia, TRI, MIT',['2303.04137'],{repo:'real-stanford/diffusion_policy'}),M('3D Diffusion Policy','Shanghai Qi Zhi, Tsinghua',['2403.03954']),M('Flow-matching action experts','Physical Intelligence',['2410.24164'])]},
+  {id:'imitation',name:'Imitation learning and action chunking',blurb:'Learn directly from teleoperated demonstrations; predicting chunks of future actions keeps motion smooth.',build:{dom:'robot',robot:'arm',task:'manip',lab:'demos',size:100},models:[
+    M('ACT','Stanford',['2304.13705'],{repo:'tonyzhaozh/act'}),M('Mobile ALOHA','Stanford',['2401.02117'])]},
+  {id:'multimodal',name:'Multimodal and embodied models',blurb:'Language models that read images and robot state to plan; the large datasets that train generalist robots.',models:[
+    M('PaLM-E','Google',['2303.03378']),M('Open X-Embodiment / RT-X','33 labs',['2310.08864']),M('DROID dataset','Stanford, Berkeley and partners',['2403.12945'])]},
+  {id:'locomotion',name:'Locomotion and whole-body control',blurb:'Reinforcement learning in massively parallel simulation, then transfer to legged robots.',build:{dom:'robot',robot:'quad',task:'loco',lab:'sim'},models:[
+    M('Legged gym (PPO at scale)','ETH Zurich, NVIDIA',['2109.11978'],{repo:'leggedrobotics/rsl_rl'}),M('Extreme Parkour','Carnegie Mellon',['2309.14341'])]},
+  {id:'navigation',name:'Navigation',blurb:'Foundation models that drive a mobile robot to goals from camera images.',build:{dom:'robot',robot:'mobile',task:'nav',lab:'demos'},models:[
+    M('ViNT','Berkeley',['2306.14846'],{repo:'robodhruv/visualnav-transformer'}),M('NoMaD','Berkeley',['2310.07896'],{repo:'robodhruv/visualnav-transformer'})]}]},
+ {id:'vision',name:'Vision',blurb:'Seeing: backbones, detection, segmentation, 3D and models that connect images with language.',subs:[
+  {id:'backbones',name:'Backbones',blurb:'The feature extractors most vision systems build on.',build:{dom:'vision',task:'cls'},models:[M('ResNet','Microsoft Research',['1512.03385']),M('ViT','Google',['2010.11929']),M('Swin Transformer','Microsoft Research',['2103.14030']),M('ConvNeXt','Meta, Berkeley',['2201.03545'])]},
+  {id:'selfsup',name:'Self-supervised learning',blurb:'Learn strong features from unlabeled images; great when labels are scarce.',build:{dom:'vision',task:'cls'},models:[M('SimCLR','Google',['2002.05709']),M('DINO / DINOv2','Meta',['2104.14294','2304.07193'],{repo:'facebookresearch/dinov2'}),M('MAE','Meta',['2111.06377'])]},
+  {id:'detection',name:'Object detection',blurb:'Find and box objects, from real-time detectors to text-prompted open-vocabulary models.',build:{dom:'vision',task:'det'},models:[M('YOLO family','UW, Ultralytics',['1506.02640'],{repo:'ultralytics/ultralytics'}),M('DETR / RT-DETR','Meta; Baidu',['2005.12872','2304.08069'],{repo:'lyuwenyu/RT-DETR'}),M('Grounding DINO','IDEA Research',['2303.05499'],{repo:'IDEA-Research/GroundingDINO'})]},
+  {id:'segmentation',name:'Segmentation',blurb:'Pixel-accurate masks; promptable models make labeling fast.',build:{dom:'vision',task:'seg'},models:[M('Mask R-CNN','Meta',['1703.06870']),M('Segment Anything / SAM 2','Meta',['2304.02643','2408.00714'],{repo:'facebookresearch/sam2'})]},
+  {id:'vlm',name:'Vision-language models',blurb:'Shared image-text embeddings and chat models that read images.',build:{dom:'mm',task:'vqa'},models:[M('CLIP','OpenAI',['2103.00020']),M('SigLIP','Google',['2303.15343']),M('LLaVA','Wisconsin, Microsoft',['2304.08485'],{repo:'haotian-liu/LLaVA'}),M('Florence-2','Microsoft',['2311.06242'])]},
+  {id:'3d',name:'3D and neural rendering',blurb:'Reconstruct scenes from photos for simulation, mapping and digital twins.',models:[M('NeRF','Berkeley, Google',['2003.08934']),M('3D Gaussian Splatting','Inria',['2308.04079'])]}]},
+ {id:'simulation',name:'Simulation',blurb:'Physics engines, sim-to-real methods, world models and synthetic data for training robots safely and fast.',subs:[
+  {id:'engines',name:'GPU physics and simulators',blurb:'Run thousands of robots in parallel on one GPU.',build:{dom:'robot',robot:'quad',task:'loco',lab:'sim'},models:[M('Isaac Gym / Isaac Lab','NVIDIA',['2108.10470'],{repo:'isaac-sim/IsaacLab'}),M('Brax','Google',['2106.13281']),M('MuJoCo Playground (MJX)','Google DeepMind',['2502.08844'],{repo:'google-deepmind/mujoco_playground'})]},
+  {id:'sim2real',name:'Sim-to-real transfer',blurb:'Randomize the simulator so policies survive real-world physics and sensors.',models:[M('Domain randomization','OpenAI, Berkeley',['1703.06907']),M('Dexterous in-hand manipulation','OpenAI',['1808.00177'])]},
+  {id:'worldmodels',name:'World models',blurb:'Learned simulators that predict what happens next, for planning and imagined training.',models:[M('World Models','Ha and Schmidhuber',['1803.10122']),M('DreamerV3','Google DeepMind',['2301.04104']),M('Genie','Google DeepMind',['2402.15391'])]},
+  {id:'datagen',name:'Synthetic data generation',blurb:'Multiply a few human demos into thousands of simulated ones.',models:[M('MimicGen','NVIDIA, UT Austin',['2310.17596'])]}]},
+ {id:'llm',name:'Language models (LLM)',blurb:'Architectures, scaling, fine-tuning, alignment and retrieval for large language models.',subs:[
+  {id:'architectures',name:'Architectures and mixture-of-experts',blurb:'The Transformer and sparse MoE models that activate only part of the network per token.',build:{dom:'llm',task:'chat'},models:[M('Transformer','Google',['1706.03762']),M('Switch Transformer','Google',['2101.03961']),M('Mixtral','Mistral AI',['2401.04088']),M('DeepSeek-V3','DeepSeek',['2412.19437']),M('Llama 3','Meta',['2407.21783'])]},
+  {id:'scaling',name:'Scaling laws',blurb:'How loss improves with parameters, data and compute; how to split a compute budget.',models:[M('Kaplan scaling laws','OpenAI',['2001.08361']),M('Chinchilla','DeepMind',['2203.15556'])]},
+  {id:'finetuning',name:'Efficient fine-tuning',blurb:'Adapt a big model with a small number of trainable weights.',build:{dom:'llm',task:'chat',lab:'labeled'},models:[M('LoRA','Microsoft',['2106.09685'],{repo:'huggingface/peft'}),M('QLoRA','University of Washington',['2305.14314'])]},
+  {id:'alignment',name:'Alignment and reasoning RL',blurb:'Preference tuning and reinforcement learning that make models helpful and better at reasoning.',build:{dom:'llm',task:'reason'},models:[M('RLHF (InstructGPT)','OpenAI',['2203.02155']),M('DPO','Stanford',['2305.18290'],{repo:'huggingface/trl'}),M('GRPO / DeepSeek-R1','DeepSeek',['2402.03300','2501.12948'])]},
+  {id:'retrieval',name:'Retrieval-augmented generation',blurb:'Ground answers in documents fetched at query time instead of baking facts into weights.',build:{dom:'llm',task:'rag'},models:[M('RAG','Meta, UCL',['2005.11401'])]}]},
+ {id:'generative',name:'Generative image and video',blurb:'Diffusion and flow models that generate images and video; the same math powers diffusion robot policies.',subs:[
+  {id:'diffusion-models',name:'Diffusion and flow matching',blurb:'Learn to reverse a noising process, or a straight-line flow, to generate data.',models:[M('DDPM','Berkeley',['2006.11239']),M('Latent diffusion (Stable Diffusion)','LMU Munich, Runway',['2112.10752']),M('Diffusion Transformer (DiT)','Berkeley, NYU',['2212.09748']),M('Flow matching','Meta',['2210.02747'])]}]},
+ {id:'rl',name:'Reinforcement learning',blurb:'Learning from reward: the algorithms behind locomotion, game play and reasoning RL.',subs:[
+  {id:'algorithms',name:'Core algorithms',blurb:'Value-based, policy-gradient and maximum-entropy methods.',models:[M('DQN','DeepMind',['1312.5602']),M('PPO','OpenAI',['1707.06347'],{repo:'DLR-RM/stable-baselines3'}),M('SAC','Berkeley',['1801.01290'])]}]},
+ {id:'efficient',name:'Efficient training and inference',blurb:'Make models cheaper and faster to train and run: distillation, quantization, memory and serving tricks.',subs:[
+  {id:'compression',name:'Distillation and quantization',blurb:'Shrink a model while keeping most of its accuracy.',models:[M('Knowledge distillation','Google',['1503.02531']),M('GPTQ','IST Austria',['2210.17323']),M('AWQ','MIT',['2306.00978'])]},
+  {id:'training-systems',name:'Training systems',blurb:'Fit bigger models and train faster on the same GPUs.',models:[M('FlashAttention','Stanford',['2205.14135']),M('ZeRO / DeepSpeed','Microsoft',['1910.02054'],{repo:'microsoft/DeepSpeed'})]},
+  {id:'serving',name:'Serving and offloading',blurb:'Serve models fast, or run models far larger than your GPU memory.',models:[M('vLLM (PagedAttention)','Berkeley',['2309.06180'],{repo:'vllm-project/vllm'}),M('Speculative decoding','Google',['2211.17192']),M('Colibrì (MoE expert streaming from NVMe)','JustVugg',[],{repo:'JustVugg/colibri',note:'Runs GLM-5.2 (744B MoE) with about 25 GB of RAM by streaming experts from disk. Open source, no paper.'})]}]},
+ {id:'speech',name:'Speech and audio',blurb:'Recognize and represent speech; voice commands for robots and assistants.',subs:[
+  {id:'asr',name:'Speech recognition and representations',blurb:'Robust transcription and self-supervised speech features.',models:[M('Whisper','OpenAI',['2212.04356']),M('wav2vec 2.0','Meta',['2006.11477'])]}]},
+ {id:'driving',name:'Autonomous driving',blurb:'Perception and planning from multi-camera input.',subs:[
+  {id:'e2e',name:'Perception and end-to-end planning',blurb:'Bird’s-eye-view perception and planning-oriented driving stacks.',models:[M('BEVFormer','Shanghai AI Lab, Nanjing Univ.',['2203.17270']),M('UniAD','Shanghai AI Lab',['2212.10156'])]}]}];
+
+// Index: each paper's topics, and authors → papers
+const PIDX={},AUTH={};
+for(const d of TAXO)for(const s of d.subs)for(const m of s.models)for(const id of m.papers){const p=PIDX[id]||(PIDX[id]={id,t:PP[id][0],y:PP[id][1],a:PP[id][2],topics:[],models:[]});
+  const tag=d.name+' › '+s.name;if(!p.topics.includes(tag))p.topics.push(tag);if(!p.models.includes(m.name))p.models.push(m.name);p.doms=[...new Set([...(p.doms||[]),d.id])];}
+for(const p of Object.values(PIDX))for(const a of p.a)(AUTH[a]||(AUTH[a]=[])).push(p.id);
+
+// ---------- Explore pages and the papers/authors index ----------
+const exHash=(d,s)=>'#explore'+(d?'-'+d:'')+(s?'-'+s:'');
+const authBtn=a=>`<button type="button" class="au" data-author="${esc(a)}">${esc(a)}</button>`;
+function paperRow(id){const p=PIDX[id];return `<li class="pr"><a class="t" href="${ax(id)}">${esc(p.t)}</a><span class="m">${p.y} · arXiv ${id}</span><div class="aus">${p.a.map(authBtn).join('')}</div></li>`}
+function exTree(dId,sId){$('exTree').innerHTML=`<a href="#explore" class="tl"${!dId?' aria-current="page"':''}>All topics</a>`+TAXO.map(d=>`<div class="tg"><a href="${exHash(d.id)}" class="td"${dId===d.id&&!sId?' aria-current="page"':''}>${esc(d.name)}</a>${dId===d.id?d.subs.map(s=>`<a href="${exHash(d.id,s.id)}" class="ts"${sId===s.id?' aria-current="page"':''}>${esc(s.name)}</a>`).join(''):''}</div>`).join('')}
+function exRender(h){const parts=h.replace(/^explore-?/,'');const d=TAXO.find(x=>parts===x.id||parts.startsWith(x.id+'-'));const s=d&&parts.length>d.id.length?d.subs.find(x=>x.id===parts.slice(d.id.length+1)):null;
+  exTree(d&&d.id,s&&s.id);const crumb=`<nav class="crumb" aria-label="Breadcrumb"><a href="#explore">Explore</a>${d?` › <a href="${exHash(d.id)}">${esc(d.name)}</a>`:''}${s?` › <span>${esc(s.name)}</span>`:''}</nav>`;
+  const count=list=>list.reduce((n,m)=>n+m.papers.length,0);
+  if(!d){$('exMain').innerHTML=`${crumb}<h1>Explore models and papers</h1><p class="lead">Browse by field, then by method. Each method lists the models that define it and the papers behind them. Click an author to see everything of theirs in the index.</p>
+    <div class="dg">${TAXO.map(x=>`<a class="dc" href="${exHash(x.id)}"><b>${esc(x.name)}</b><span>${esc(x.blurb)}</span><small>${x.subs.length} topics · ${x.subs.reduce((n,y)=>n+y.models.length,0)} models · ${x.subs.reduce((n,y)=>n+count(y.models),0)} papers</small></a>`).join('')}</div>`;return}
+  if(!s){$('exMain').innerHTML=`${crumb}<h1>${esc(d.name)}</h1><p class="lead">${esc(d.blurb)}</p>
+    <div class="dg">${d.subs.map(y=>`<a class="dc" href="${exHash(d.id,y.id)}"><b>${esc(y.name)}</b><span>${esc(y.blurb)}</span><small>${y.models.map(m=>esc(m.name)).join(' · ')}</small></a>`).join('')}</div>`;return}
+  $('exMain').innerHTML=`${crumb}<h1>${esc(s.name)}</h1><p class="lead">${esc(s.blurb)}</p>${s.build?`<div><button class="btn fill" type="button" data-build="${d.id}/${s.id}">Start a build with this method</button></div>`:''}
+    <div class="mg">${s.models.map(m=>`<article class="mc"><header><h2>${esc(m.name)}</h2><span class="org">${esc(m.org)}</span></header>${m.note?`<p class="note2">${esc(m.note)}</p>`:''}${m.papers.length?`<ul class="pl">${m.papers.map(paperRow).join('')}</ul>`:''}<div class="links">${m.repo?`<a href="${gh(m.repo)}">Code: ${esc(m.repo)}</a>`:''}<a href="${hf(m.name.split(/[ /(]/)[0])}">Models on Hugging Face</a></div></article>`).join('')}</div>`}
+$('exMain').addEventListener('click',e=>{const b=e.target.closest('[data-build]');if(!b)return;const [di,si]=b.dataset.build.split('/'),sub=TAXO.find(x=>x.id===di).subs.find(x=>x.id===si);
+  S={...BASE,...S,...sub.build,name:sub.name+' build',desc:'',goal:''};if(!TASKS[S.dom].some(t=>t[0]===S.task))S.task=TASKS[S.dom][0][0];curId=null;fill();update();goStep(1);location.hash='#build';addMsg('assistant',`Started a **${sub.name}** build. Describe the task and your data, and I'll fill in the rest.`)});
+
+let pAuthor='',pDom='all';
+$('pDom').innerHTML=[['all','All fields'],...TAXO.map(d=>[d.id,d.name])].map(([k,l])=>`<button type="button" class="chip" data-pd="${k}" aria-pressed="${k===pDom}">${esc(l)}</button>`).join('');
+function papersRender(){const q=$('pq').value.trim().toLowerCase(),sort=$('pSort').value;
+  let list=Object.values(PIDX).filter(p=>(pDom==='all'||p.doms.includes(pDom))&&(!pAuthor||p.a.includes(pAuthor))&&(!q||q.split(/\s+/).every(w=>(p.t+' '+p.a.join(' ')+' '+p.topics.join(' ')+' '+p.models.join(' ')+' '+p.id).toLowerCase().includes(w))));
+  list.sort(sort==='old'?(a,b)=>a.y-b.y:sort==='title'?(a,b)=>a.t.localeCompare(b.t):(a,b)=>b.y-a.y);
+  $('pAuth').hidden=!pAuthor;$('pAuth').innerHTML=pAuthor?`Author: <b>${esc(pAuthor)}</b> <button type="button" class="btn sm" id="pAuthX">Clear</button>`:'';
+  $('pCount').textContent=`${list.length} of ${Object.keys(PIDX).length} papers`;
+  $('pRes').innerHTML=list.map(p=>`<article class="it"><a class="t" href="${ax(p.id)}">${esc(p.t)}</a><span class="m">${p.y} · ${esc(p.models.join(', '))}</span><div class="aus">${p.a.map(authBtn).join('')}</div><div class="tps">${p.topics.map(t=>{const d=TAXO.find(x=>t.startsWith(x.name)),s=d.subs.find(y=>t.endsWith(y.name));return `<a href="${exHash(d.id,s.id)}">${esc(t)}</a>`}).join('')}</div></article>`).join('')||'<p class="hint">No papers match. Try fewer words or another field.</p>';
+  const aq=$('aq').value.trim().toLowerCase(),auths=Object.entries(AUTH).filter(([a,ids])=>(!aq||a.toLowerCase().includes(aq))&&(pDom==='all'||ids.some(i=>PIDX[i].doms.includes(pDom)))).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0]));
+  $('authList').innerHTML=auths.slice(0,80).map(([a,ids])=>`<button type="button" class="ar" data-author="${esc(a)}" aria-pressed="${a===pAuthor}"><span>${esc(a)}</span><b>${ids.length}</b></button>`).join('')||'<p class="hint">No authors match.</p>';
+  $('liveAuth').hidden=!API}
+['pq','aq'].forEach(id=>$(id).addEventListener('input',papersRender));$('pSort').addEventListener('change',papersRender);
+$('pDom').addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(!b)return;pDom=b.dataset.pd;document.querySelectorAll('#pDom .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.pd===pDom));papersRender()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-author]');if(a){pAuthor=a.dataset.author===pAuthor&&view==='papers'?'':a.dataset.author;if(view!=='papers')location.hash='#papers';papersRender();return}
+  if(e.target.id==='pAuthX'){pAuthor='';papersRender()}});
+$('liveAuth').addEventListener('click',async()=>{const name=pAuthor||$('aq').value.trim()||$('pq').value.trim();if(!name){$('liveOut').textContent='Type an author name first.';return}
+  $('liveOut').innerHTML='<p class="hint">Searching Semantic Scholar…</p>';
+  try{const j=await (await api('/api/authors?q='+encodeURIComponent(name))).json();
+    $('liveOut').innerHTML=(j.items||[]).map(a=>`<article class="it"><b>${esc(a.name)}</b><span class="m">${esc([a.affiliations,a.paperCount!=null?a.paperCount+' papers':'',a.citationCount!=null?a.citationCount.toLocaleString('en-US')+' citations':'',a.hIndex!=null?'h-index '+a.hIndex:''].filter(Boolean).join(' · '))}</span><ul class="pl">${(a.papers||[]).map(p=>`<li class="pr">${safeUrl(p.url)?`<a class="t" href="${esc(safeUrl(p.url))}">${esc(p.title)}</a>`:esc(p.title)}<span class="m">${esc(String(p.year||''))}</span></li>`).join('')}</ul></article>`).join('')||'<p class="hint">No authors found.</p>'}
+  catch(err){$('liveOut').textContent='Could not reach the API: '+err.message}});
+
+// ---------- Update everything ----------
+function update(){syncHW();units();stepsUI();tiersUI();rigUI();render();deployUI();libUI();savedState();saveDraft()}
+$('v-build').addEventListener('input',e=>{if(e.target.closest('.lib')||e.target.id==='chatIn')return;read();if(e.target.id==='cgpu'){S.crate=CLOUD[S.cgpu].rate;$('crate').value=S.crate}if(['task','desc'].includes(e.target.id))$('rqText').value='';update()});
+$('dom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;read();S.dom=b.dataset.d;S.task=TASKS[S.dom][0][0];S.len=UNIT[S.dom][2];S.lab=UNIT[S.dom][3];$('rqText').value='';fill();update()});
+function robotDefaults(){if(['quad','humanoid'].includes(S.robot)){S.task='loco';S.lab='sim'}else if(S.robot==='mobile'){S.task='nav';if(S.lab==='sim')S.lab='demos'}else if(['loco','nav'].includes(S.task)||S.lab==='sim'){S.task=S.robot==='bimanual'?'lang':'manip';S.lab='demos'}}
+$('robot').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;read();S.robot=b.dataset.r;robotDefaults();fill();update()});
+
+// ---------- Research ----------
+const SRC=[['arxiv_latest','arXiv · latest'],['arxiv','arXiv · relevant'],['s2','Semantic Scholar'],['hf_daily','HF daily papers'],['hf_models','HF models'],['hf_datasets','HF datasets'],['github','GitHub']];
+const SRC_ON=new Set(['arxiv_latest','hf_models','hf_datasets','github']);
+$('srcs').innerHTML=SRC.map(([k,l])=>`<label><input type="checkbox" value="${k}"${SRC_ON.has(k)?' checked':''}>${l}</label>`).join('');
+const DATASETS={llm:[['UltraChat 200k (chat SFT)','https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k'],['UltraFeedback binarized (DPO pairs)','https://huggingface.co/datasets/HuggingFaceH4/ultrafeedback_binarized'],['GSM8K (math reasoning)','https://huggingface.co/datasets/openai/gsm8k'],['MS MARCO (retrieval)','https://huggingface.co/datasets/microsoft/ms_marco']],
+ vision:[['COCO (detection, segmentation)','https://cocodataset.org'],['Open Images','https://storage.googleapis.com/openimages/web/index.html'],['MVTec AD (industrial anomalies)','https://www.mvtec.com/company/research/datasets/mvtec-ad'],['ImageNet','https://www.image-net.org']],
+ robot:[['LeRobot datasets on the Hub','https://huggingface.co/lerobot'],['Open X-Embodiment','https://robotics-transformer-x.github.io'],['DROID (real-world manipulation)','https://droid-dataset.github.io'],['Search robotics datasets','https://huggingface.co/datasets?search=robot']],
+ mm:[['The Cauldron (VLM fine-tuning mix)','https://huggingface.co/datasets/HuggingFaceM4/the_cauldron'],['DocVQA','https://www.docvqa.org'],['Search document datasets','https://huggingface.co/datasets?search=document']]};
+function defaultQuery(){const t=TASKS[S.dom].find(x=>x[0]===S.task);return (t?t[1]:'').replace(/\(.*?\)/g,'').replace(/\//g,' ').trim()}
+let lastResults=[];
+function catalogGroups(){const o=plan(S);return {
+  'Papers (catalog)':o.papers.map(k=>({source:'Catalog paper',title:PAPERS[k][0],date:String(PAPERS[k][1]),url:ax(PAPERS[k][2])})),
+  'Models (catalog)':o.models.filter(m=>m[2]).map(m=>({source:'HF model',title:m[0],summary:m[1],url:hf(m[2])})),
+  'Datasets (catalog)':DATASETS[S.dom].map(([t,u])=>({source:'Dataset',title:t,url:u})),
+  'Code (catalog)':o.repos.map(k=>({source:'GitHub',title:REPOS[k][0],summary:REPOS[k][1],url:gh(REPOS[k][0])}))}}
+const PAPERISH=new Set(['arXiv','Semantic Scholar','HF Daily Papers','Catalog paper']);
+function item(r,i){const meta=[r.source,r.date,r.citations!=null?r.citations.toLocaleString('en-US')+' citations':'',r.downloads!=null?r.downloads.toLocaleString('en-US')+' downloads':'',r.stars!=null?r.stars.toLocaleString('en-US')+' stars':'',r.upvotes!=null?r.upvotes+' upvotes':'',r.license?'license '+r.license:''].filter(Boolean).join(' · ');
+  const u=safeUrl(r.url);return `<div class="it">${u?`<a class="t" href="${esc(u)}">${esc(r.title)}</a>`:`<b>${esc(r.title)}</b>`}<span class="m">${esc(meta)}</span>${r.summary?`<p>${esc(String(r.summary).slice(0,280))}${String(r.summary).length>280?'…':''}</p>`:''}${PAPERISH.has(r.source)?`<button class="btn sm" type="button" data-take="${i}">AI takeaway</button><div class="take" hidden></div>`:''}</div>`}
+function showGroups(groups,note){lastResults=[];let html='';
+  for(const [name,list] of Object.entries(groups)){if(!list.length)continue;const start=lastResults.length;lastResults.push(...list);
+    html+=`<div class="grp2"><h4>${esc(name)}</h4><div class="res">${list.map((r,j)=>item(r,start+j)).join('')}</div></div>`}
+  $('rqOut').innerHTML=html||'<p class="hint">No results. Try fewer or broader words.</p>';
+  $('rqNote').hidden=!note;$('rqNote').textContent=note||''}
+async function runSearch(){const q=$('rqText').value.trim()||defaultQuery();$('rqText').value=q;
+  const srcs=[...document.querySelectorAll('#srcs input:checked')].map(i=>i.value);
+  if(!API){showGroups(catalogGroups(),'Showing the built-in catalog for this task. Connect your Bullet-Train API to search arXiv, Semantic Scholar, Hugging Face and GitHub live.');return}
+  $('rqOut').innerHTML='<p class="hint">Searching… arXiv answers one request every 3 seconds, so it can take a moment.</p>';
+  try{const r=await api(`/api/search?q=${encodeURIComponent(q)}&sources=${srcs.join(',')}&cat=${encodeURIComponent($('rqCat').value)}`);const j=await r.json();
+    const label=Object.fromEntries(SRC);const groups={};const errs=[];
+    for(const [k,v] of Object.entries(j)){groups[label[k]||k]=v.items||[];if(v.error)errs.push(`${label[k]||k}: ${v.error}`)}
+    showGroups(groups,errs.length?'Some sources failed: '+errs.join('; '):'')}
+  catch(e){showGroups(catalogGroups(),`Could not reach the API (${e.message}), showing the built-in catalog instead.`)}}
+$('rq').addEventListener('submit',e=>{e.preventDefault();runSearch()});
+$('rqOut').addEventListener('click',async e=>{const b=e.target.closest('[data-take]');if(!b)return;const r=lastResults[+b.dataset.take],box=b.nextElementSibling;
+  b.disabled=true;box.hidden=false;box.textContent='Reading…';
+  try{if(API){const j=await (await api('/api/summarize',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title:r.title,summary:r.summary||''})})).json();box.textContent=j.text||j.error}
+    else{const s=await sampler();if(!s){box.textContent='Connect your API to get AI takeaways.';return}
+      const out=await s(`In 3 short plain-text lines for an ML engineer, say what this paper contributes to how models are trained (method, loss, data, compute). If you are not sure about the paper, say so instead of guessing.\nTitle: ${r.title}\n${r.summary||''}`,{modelTier:'quick'});box.textContent=out.text}}
+  catch(err){box.textContent=err.code==='not_granted'?'Claude access was not granted for this page.':'Could not get a takeaway: '+(err.message||err)}finally{b.disabled=false}});
+
+// ---------- Markdown (escaped first, then a small safe subset) ----------
+function inline(t){return t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')
+  .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2">$1</a>').replace(/(^|[\s(])(https:\/\/[^\s)<]+)/g,'$1<a href="$2">$2</a>')}
+function md(src){const L=esc(src).split('\n');let h='',i=0;
+  while(i<L.length){const l=L[i];
+    if(/^\s*\|/.test(l)){const rows=[];while(i<L.length&&/^\s*\|/.test(L[i]))rows.push(L[i++]);const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>inline(c.trim()));
+      const body=rows.filter((r,k)=>!(k===1&&/^[\s|:-]+$/.test(r)));h+=`<table><thead><tr>${cells(body[0]).map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${body.slice(1).map(r=>`<tr>${cells(r).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;continue}
+    let m;if(m=l.match(/^#{1,3}\s+(.*)/)){h+=`<h3>${inline(m[1])}</h3>`;i++;continue}
+    if(/^\s*([-*]|\d+\.)\s+/.test(l)){const ol=/^\s*\d+\./.test(l);let items='';while(i<L.length&&/^\s*([-*]|\d+\.)\s+/.test(L[i]))items+=`<li>${inline(L[i++].replace(/^\s*([-*]|\d+\.)\s+/,''))}</li>`;h+=ol?`<ol>${items}</ol>`:`<ul>${items}</ul>`;continue}
+    if(l.trim())h+=`<p>${inline(l)}</p>`;i++}
+  return h}
+
+
+// ---------- AI planner ----------
+let aiBusy=null;
+function evidence(){const list=lastResults.length?lastResults:Object.values(catalogGroups()).flat();
+  return list.slice(0,40).map(r=>`- [${r.source}] ${r.title}${r.date?' ('+r.date+')':''} ${safeUrl(r.url)}${r.summary?' :: '+String(r.summary).slice(0,240):''}`).join('\n')}
+function aiPrompt(){const o=plan(S),c=o.cost;
+  return `You are Bullet-Train, an ML training architect for LLMs, vision and robotics. Write a concrete training plan in Markdown with sections:
+## Approach, ## Base models, ## Data plan, ## Algorithm and losses (formulas), ## Hyperparameters (a table), ## Compute and cost (show the arithmetic), ## Evaluation, ## Risks, ## Sources.
+Rules: cite only items in EVIDENCE, by their URL. Never invent papers, repos, datasets or numbers. Say so when the evidence is thin. Prefer the cheapest approach that can hit the target. Keep it under 900 words.
+
+USE CASE
+Domain: ${S.dom}; task: ${S.task}; description: ${S.desc}
+Training material: ${S.lab}, ${S.size} ${UNIT[S.dom][0].toLowerCase()}, ${UNIT[S.dom][1].toLowerCase()} ${S.len}
+Target outcome: ${S.goal}; optimize for: ${S.pri}; runs on: ${S.dep}
+Budget: $${S.bud}; GPU: ${GPUS[S.gpu].n} at $${S.rate}/GPU-hour
+
+RULE-BASED BASELINE PLAN (improve on it, correct it if wrong)
+${o.title}. Steps: ${o.steps.join(' | ')}
+Losses: ${o.loss.map(l=>l[0]+': '+l[1]).join(' | ')}
+Hyperparameters: ${o.hp.map(h=>h[0]+'='+h[1]).join(' | ')}
+Estimate: ${c.gpuH.toFixed(2)} GPU-hours per run, ${c.gpus} GPU(s), ~${Math.round(c.mem)} GB memory, $${c.total.toFixed(2)} with 3 runs.
+
+EVIDENCE
+${evidence()}`}
+async function generate(){if(aiBusy){aiBusy.abort();return}
+  const btn=$('aiGo'),st=$('aiSt'),out=$('aiOut');aiBusy=new AbortController();btn.textContent='Stop';let text='';
+  const show=()=>{out.innerHTML=md(text)};
+  try{
+    if(API){st.textContent='Retrieving sources and writing…';
+      const r=await api('/api/plan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({form:pick(S),query:$('rqText').value||defaultQuery()}),signal:aiBusy.signal});
+      const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+      for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
+        while((k=buf.indexOf('\n\n'))>=0){const line=buf.slice(0,k);buf=buf.slice(k+2);if(!line.startsWith('data: '))continue;const ev=JSON.parse(line.slice(6));
+          if(ev.type==='sources')st.textContent=`Writing from ${ev.count} retrieved sources…`;
+          if(ev.type==='text'){text+=ev.t;show()}
+          if(ev.type==='done')st.textContent=`Done · ${ev.usage.input_tokens.toLocaleString('en-US')} tokens in, ${ev.usage.output_tokens.toLocaleString('en-US')} out`;
+          if(ev.type==='error')st.textContent='Error: '+ev.error}}}
+    else{const s=await sampler();if(!s){st.textContent='Connect your Bullet-Train API to generate plans here.';return}
+      st.textContent='Writing with Claude…';
+      const res=await s(aiPrompt(),{modelTier:'default',cache:false,signal:aiBusy.signal,onText:({text:t})=>{text=t;show()}});
+      text=res.text;show();st.textContent='Done. Evidence: '+(lastResults.length?'your latest research results':'the built-in catalog')+'.'}}
+  catch(e){st.textContent=e.name==='AbortError'?'Stopped.':e.code==='not_granted'?'Claude access was not granted for this page.':e.code==='rate_limited'?'Rate limited, try again in a minute.':'Error: '+(e.message||e)}
+  finally{aiBusy=null;btn.textContent='Generate plan with Claude'}}
+$('aiGo').addEventListener('click',generate);
+
+// ---------- Charts ----------
+function chart(cv,series){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,W=Math.max(1,r.width),H=Math.max(1,r.height);
+  cv.width=W*d;cv.height=H*d;const x=cv.getContext('2d');if(!x)return;x.scale(d,d);x.clearRect(0,0,W,H);
+  const all=series.flatMap(s=>s.ys);if(all.length<2){x.fillStyle='#8f7aa8';x.font='13px Inter';x.fillText('Waiting for data',8,20);return}
+  const lo=Math.min(0,...all),hi=Math.max(...all)||1,n=Math.max(...series.map(s=>s.ys.length));
+  x.strokeStyle='#3b2944';x.lineWidth=1;x.beginPath();x.moveTo(0,H-14);x.lineTo(W,H-14);x.stroke();
+  x.fillStyle='#c6b6d2';x.font='12px Inter';x.fillText(hi.toFixed(hi<10?1:0),4,12);
+  for(const s of series){x.strokeStyle=s.color;x.lineWidth=2;x.beginPath();s.ys.forEach((y,i)=>{const px=n<2?0:i/(n-1)*(W-8)+4,py=H-14-(y-lo)/(hi-lo||1)*(H-30);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}}
+
+// ---------- Cart-pole + cross-entropy method, all in the browser ----------
+const CP={g:9.8,mc:1,mp:.1,l:.5,f:10,dt:.02};
+function cpStep(s,a){const [x,v,th,w]=s,F=a?CP.f:-CP.f,ct=Math.cos(th),st=Math.sin(th),tm=CP.mc+CP.mp,pm=CP.mp*CP.l;
+  const t=(F+pm*w*w*st)/tm,aa=(CP.g*st-ct*t)/(CP.l*(4/3-CP.mp*ct*ct/tm)),xa=t-pm*aa*ct/tm;
+  return [x+CP.dt*v,v+CP.dt*xa,th+CP.dt*w,w+CP.dt*aa]}
+const cpInit=()=>[0,0,0,0].map(()=>(Math.random()-.5)*.1);
+const cpAct=(p,s)=>p[0]*s[0]+p[1]*s[1]+p[2]*s[2]+p[3]*s[3]+p[4]>0;
+const cpDone=s=>Math.abs(s[0])>2.4||Math.abs(s[2])>.21;
+function cpEval(p){let s=cpInit(),r=0;while(r<500&&!cpDone(s)){s=cpStep(s,cpAct(p,s));r++}return r}
+const randn=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+let cem,cpTimer=null,cpShow={s:cpInit(),p:[0,0,0,0,0],t:0};
+function cpReset(){cem={mu:[0,0,0,0,0],sd:[1,1,1,1,1],gen:0,best:[],mean:[]};cpShow={s:cpInit(),p:[0,0,0,0,0],t:0};$('cpGen').textContent='0';$('cpBest').textContent='0';$('cpMean').textContent='0';chart($('cpChart'),[])}
+function cpGeneration(){const pop=[];for(let i=0;i<40;i++){const p=cem.mu.map((m,k)=>m+cem.sd[k]*randn());pop.push({p,r:(cpEval(p)+cpEval(p))/2})}
+  pop.sort((a,b)=>b.r-a.r);const el=pop.slice(0,8);
+  cem.mu=cem.mu.map((_,k)=>el.reduce((s,e)=>s+e.p[k],0)/8);cem.sd=cem.sd.map((_,k)=>Math.sqrt(el.reduce((s,e)=>s+(e.p[k]-cem.mu[k])**2,0)/8)+.02);
+  cem.gen++;cem.best.push(pop[0].r);cem.mean.push(pop.reduce((s,e)=>s+e.r,0)/pop.length);cpShow.p=cem.mu.slice();
+  $('cpGen').textContent=cem.gen;$('cpBest').textContent=Math.round(pop[0].r);$('cpMean').textContent=Math.round(cem.mean[cem.mean.length-1]);
+  chart($('cpChart'),[{ys:cem.best,color:'#c6f36b'},{ys:cem.mean,color:'#8f7aa8'}]);
+  if(cem.mean[cem.mean.length-1]>=495)cpToggle()}
+function cpToggle(){if(cpTimer){clearInterval(cpTimer);cpTimer=null;$('cpGo').textContent='Resume training'}else{cpTimer=setInterval(cpGeneration,350);$('cpGo').textContent='Pause'}}
+$('cpGo').addEventListener('click',cpToggle);$('cpReset').addEventListener('click',()=>{if(cpTimer)cpToggle();cpReset();$('cpGo').textContent='Start training'});
+function cpDraw(){const cv=$('cp'),r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,W=r.width,H=r.height;if(!W)return;
+  if(cv.width!==Math.round(W*d)){cv.width=W*d;cv.height=H*d}const x=cv.getContext('2d');if(!x)return;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
+  const s=cpShow.s,sc=W/5.6,cx=W/2+s[0]*sc,gy=H-28;
+  x.strokeStyle='#3b2944';x.lineWidth=2;x.beginPath();x.moveTo(8,gy+14);x.lineTo(W-8,gy+14);x.stroke();
+  x.fillStyle='#8f7aa8';x.fillRect(cx-28,gy-6,56,20);
+  const len=Math.min(H-50,sc*1.2);x.strokeStyle='#c6f36b';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(cx,gy);x.lineTo(cx+len*Math.sin(s[2]),gy-len*Math.cos(s[2]));x.stroke();
+  x.fillStyle='#c6b6d2';x.font='12px Inter';x.fillText(`balance policy · step ${cpShow.t}`,10,16)}
+let cpLast=0;function cpLoop(ts){if(view==='live'&&ts-cpLast>20){cpLast=ts;cpShow.s=cpStep(cpShow.s,cpAct(cpShow.p,cpShow.s));cpShow.t++;if(cpDone(cpShow.s)||cpShow.t>=500){cpShow.s=cpInit();cpShow.t=0}cpDraw()}requestAnimationFrame(cpLoop)}
+
+// ---------- Relay subscriber ----------
+let ws=null;const run={rew:[],up:[]};
+$('wsGo').addEventListener('click',()=>{ws&&ws.close();run.rew=[];run.up=[];
+  try{ws=new WebSocket(`${$('wsUrl').value.trim()}?run=${encodeURIComponent($('wsRun').value.trim())}`)}catch(e){$('wsSt').textContent='Invalid relay URL';return}
+  $('wsSt').textContent='connecting…';ws.onopen=()=>$('wsSt').textContent='live';ws.onerror=()=>$('wsSt').textContent='could not connect (hosted pages only, or relay down)';ws.onclose=()=>{if($('wsSt').textContent==='live')$('wsSt').textContent='disconnected'};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(err){return}
+    if(m.type==='hello')$('wsSt').textContent=`live · ${String(m.task||'')} · ${String(m.algo||'')}`;
+    if(m.type==='metrics'){run.rew.push(+m.reward||0);run.up.push(+m.ep_seconds||0);if(run.rew.length>500){run.rew.shift();run.up.shift()}
+      $('runStep').textContent=(+m.step||0).toLocaleString('en-US');$('runRew').textContent=(+m.reward||0).toFixed(1);$('runUp').textContent=(+m.ep_seconds||0).toFixed(1)+' s';
+      chart($('runChart'),[{ys:run.rew,color:'#c6f36b'}])}}});
+$('wsUrl').addEventListener('input',()=>{delete $('wsUrl').dataset.auto});
+const roCharts=new ResizeObserver(()=>{if(view!=='live')return;chart($('cpChart'),cem?[{ys:cem.best,color:'#c6f36b'},{ys:cem.mean,color:'#8f7aa8'}]:[]);chart($('runChart'),[{ys:run.rew,color:'#c6f36b'}])});
+roCharts.observe($('cpChart'));
+
+connUI();cpReset();requestAnimationFrame(cpLoop);
+fill();update();stepsUI();route();
+window.TP={get S(){return S},applyUpdates,splitBlock};loadNews();
+addMsg('assistant',BUILDS.length||curId?'Welcome back. Pick a build on the left or tell me what to change.':'Tell me what you want to build: the robot or model, what data you have, and your budget. I will fill in the steps and the rig as we talk.');
+}
+</script>
+</body></html>
