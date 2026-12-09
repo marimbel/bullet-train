@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bullet-Train</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"%3E%3Cpath d="M4 46h28M12 58h22M20 70h16" stroke="%23b794ff" stroke-width="6" stroke-linecap="round" fill="none"%3E%3C/path%3E%3Crect x="36" y="90" width="80" height="6" rx="3" fill="%23b794ff"%3E%3C/rect%3E%3Cpath d="M42 82V54C42 44 50 38 60 38H78C98 38 114 56 114 74V82Z" fill="%231a0f1f" stroke="%23b794ff" stroke-width="5" stroke-linejoin="round"%3E%3C/path%3E%3Cg stroke="%23c6f36b" stroke-width="2.5" stroke-linecap="round" fill="none"%3E%3Cpath d="M54 52L74 47M54 52L74 60M54 52L74 73M54 70L74 47M54 70L74 60M54 70L74 73M74 47L98 64M74 60L98 64M74 73L98 64"%3E%3C/path%3E%3C/g%3E%3Ccircle cx="54" cy="52" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="54" cy="70" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="74" cy="47" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="74" cy="60" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="74" cy="73" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="98" cy="64" r="5.5" fill="%23b794ff"%3E%3C/circle%3E%3C/svg%3E">
-<meta name="claude:search" content="Bullet-Train, an end-to-end workspace for planning AI and robot training builds. You chat with an AI and step through goal, data, hardware, training and deployment to get a training plan, a recommended home or cloud hardware rig with GPUs, robot kits, cameras and controllers, and a cost estimate; save builds, filter example builds, browse models and papers by field and method or by model family such as CNNs and transformers, keep notes per family, search papers by author, and read the latest AI news in a RAG feed. Dark plum three-column layout with a builds library, guided steps and a parts list, like a lab notebook crossed with a PC part picker.">
+<meta name="claude:search" content="Bullet-Train, an end-to-end workspace for planning AI and robot training builds. You chat with an AI and step through goal, data, hardware, training and deployment to get a training plan, a recommended home or cloud hardware rig with GPUs, robot kits, cameras and controllers, and a cost estimate; save builds, filter example builds, browse models and papers by field and method, by model family such as CNNs and transformers, and by training or fine-tuning method such as LoRA and orthogonal fine-tuning, keep notes, search papers by author, and read the latest AI news in a RAG feed. Dark plum three-column layout with a builds library, guided steps and a parts list, like a lab notebook crossed with a PC part picker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +52,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
 </style>
 <header class="top">
   <div class="logo"><svg viewBox="0 0 120 120" width="34" height="34" aria-hidden="true" style="flex:none"><path d="M4 46h28M12 58h22M20 70h16" stroke="#b794ff" stroke-width="6" stroke-linecap="round" fill="none"></path><rect x="36" y="90" width="80" height="6" rx="3" fill="#b794ff"></rect><path d="M42 82V54C42 44 50 38 60 38H78C98 38 114 56 114 74V82Z" fill="#1a0f1f" stroke="#b794ff" stroke-width="5" stroke-linejoin="round"></path><g stroke="#c6f36b" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M54 52L74 47M54 52L74 60M54 52L74 73M54 70L74 47M54 70L74 60M54 70L74 73M74 47L98 64M74 60L98 64M74 73L98 64"></path></g><circle cx="54" cy="52" r="4.5" fill="#b794ff"></circle><circle cx="54" cy="70" r="4.5" fill="#b794ff"></circle><circle cx="74" cy="47" r="4.5" fill="#b794ff"></circle><circle cx="74" cy="60" r="4.5" fill="#b794ff"></circle><circle cx="74" cy="73" r="4.5" fill="#b794ff"></circle><circle cx="98" cy="64" r="5.5" fill="#b794ff"></circle></svg><span>Bullet-Train</span></div>
-  <nav class="tabs scroll" aria-label="Views"><a href="#build">Build</a><a href="#explore">Explore</a><a href="#models">Models</a><a href="#papers">Papers &amp; authors</a><a href="#research">Research</a><a href="#rag">RAG</a><a href="#live">Live training</a></nav>
+  <nav class="tabs scroll" aria-label="Views"><a href="#build">Build</a><a href="#explore">Explore</a><a href="#models">Models</a><a href="#training">Training</a><a href="#finetuning">Fine-tuning</a><a href="#papers">Papers &amp; authors</a><a href="#research">Research</a><a href="#rag">RAG</a><a href="#live">Live training</a></nav>
   <button class="btn fill" id="newB" type="button">New build</button>
 </header>
 <details class="conn" id="connBox"><summary><span class="dot" id="connDot"></span><b id="connLabel">Backend not connected</b> · live search, AI chat and training streams use your Bullet-Train API</summary>
@@ -303,6 +303,8 @@ pre{background:#120a16;border:1px solid var(--ln);border-radius:8px;padding:12px
 .notes .note-c p{margin:0;white-space:pre-wrap}.notes .note-c .m{font-size:13px;color:var(--pur)}
 .nf{display:grid;gap:8px;max-width:720px}
 </style>
+<main data-view="training" class="exw" hidden><nav class="tree" id="trainingTree" aria-label="Training method groups"></nav><section class="exm" id="trainingMain"></section></main>
+<main data-view="finetuning" class="exw" hidden><nav class="tree" id="finetuningTree" aria-label="Fine-tuning method groups"></nav><section class="exm" id="finetuningMain"></section></main>
 <main data-view="models" class="exw" hidden><nav class="tree" id="mTree" aria-label="Model families"></nav><section class="exm" id="mMain"></section></main>
 <main class="vw" data-view="papers" hidden>
   <div><h1 style="font-size:clamp(28px,3.4vw,38px)">Papers and authors</h1><p class="hint" style="font-size:15px;margin-top:6px">Search the index by title, author, method or model. Lead authors are listed; full author lists are on arXiv.</p></div>
@@ -653,14 +655,15 @@ function render(){
 }
 
 // ---------- Views, backend, Claude ----------
-const VIEWS=['build','explore','models','papers','research','rag','live'];let view='build';
-function route(){const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;else if(/^explore-[a-z0-9-]+$/.test(h))view='explore';else if(/^models-[a-z0-9-]+$/.test(h))view='models';else if(!h)view='build';else return;
+const VIEWS=['build','explore','models','training','finetuning','papers','research','rag','live'];let view='build';
+function route(){const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;else if(/^explore-[a-z0-9-]+$/.test(h))view='explore';else if(/^models-[a-z0-9-]+$/.test(h))view='models';else if(/^training-[a-z0-9-]+$/.test(h))view='training';else if(/^finetuning-[a-z0-9-]+$/.test(h))view='finetuning';else if(!h)view='build';else return;
   document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==view);
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
   if(view==='research'&&!$('rqOut').children.length)runSearch();
   if(view==='rag'&&!$('ragOut').children.length)loadNews();
   if(view==='explore'){exRender(h||'explore');window.scrollTo(0,0)}
   if(view==='models'){mRender(h||'models');window.scrollTo(0,0)}
+  if(view==='training'||view==='finetuning'){cRender(CATS.find(c=>c.key===view),h||view);window.scrollTo(0,0)}
   if(view==='papers')papersRender();}
 window.addEventListener('hashchange',route);
 let API=store.get('trainpath-api');
@@ -1013,7 +1016,7 @@ function papersRender(){const q=$('pq').value.trim().toLowerCase(),sort=$('pSort
   list.sort(sort==='old'?(a,b)=>a.y-b.y:sort==='title'?(a,b)=>a.t.localeCompare(b.t):(a,b)=>b.y-a.y);
   $('pAuth').hidden=!pAuthor;$('pAuth').innerHTML=pAuthor?`Author: <b>${esc(pAuthor)}</b> <button type="button" class="btn sm" id="pAuthX">Clear</button>`:'';
   $('pCount').textContent=`${list.length} of ${Object.keys(PIDX).length} papers`;
-  $('pRes').innerHTML=list.map(p=>`<article class="it"><a class="t" href="${ax(p.id)}">${esc(p.t)}</a><span class="m">${p.y} · ${esc(p.models.join(', '))}</span><div class="aus">${p.a.map(authBtn).join('')}</div><div class="tps">${p.topics.map(t=>{if(t.startsWith('Models ›')){const f=FAMILIES.find(x=>t.includes('› '+x.name.replace(/ \(.*\)/,'')+' ›')),g=f&&f.groups.find(y=>t.endsWith(y.name));return f&&g?`<a href="${mHash(f.id,g.id)}">${esc(t)}</a>`:`<span>${esc(t)}</span>`}const d=TAXO.find(x=>t.startsWith(x.name)),s=d&&d.subs.find(y=>t.endsWith(y.name));return d&&s?`<a href="${exHash(d.id,s.id)}">${esc(t)}</a>`:`<span>${esc(t)}</span>`}).join('')}</div></article>`).join('')||'<p class="hint">No papers match. Try fewer words or another field.</p>';
+  $('pRes').innerHTML=list.map(p=>`<article class="it"><a class="t" href="${ax(p.id)}">${esc(p.t)}</a><span class="m">${p.y} · ${esc(p.models.join(', '))}</span><div class="aus">${p.a.map(authBtn).join('')}</div><div class="tps">${p.topics.map(t=>{const cc=CATS.find(c=>t.startsWith(c.prefix+' ›'));if(cc){const g=cc.groups.find(y=>t.endsWith(y.name));return g?`<a href="${cHash(cc,g.id)}">${esc(t)}</a>`:`<span>${esc(t)}</span>`}if(t.startsWith('Models ›')){const f=FAMILIES.find(x=>t.includes('› '+x.name.replace(/ \(.*\)/,'')+' ›')),g=f&&f.groups.find(y=>t.endsWith(y.name));return f&&g?`<a href="${mHash(f.id,g.id)}">${esc(t)}</a>`:`<span>${esc(t)}</span>`}const d=TAXO.find(x=>t.startsWith(x.name)),s=d&&d.subs.find(y=>t.endsWith(y.name));return d&&s?`<a href="${exHash(d.id,s.id)}">${esc(t)}</a>`:`<span>${esc(t)}</span>`}).join('')}</div></article>`).join('')||'<p class="hint">No papers match. Try fewer words or another field.</p>';
   const aq=$('aq').value.trim().toLowerCase(),auths=Object.entries(AUTH).filter(([a,ids])=>(!aq||a.toLowerCase().includes(aq))&&(pDom==='all'||ids.some(i=>PIDX[i].doms.includes(pDom)))&&(pFam==='all'||ids.some(i=>PIDX[i].fams.includes(pFam)))).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0]));
   $('authList').innerHTML=auths.slice(0,80).map(([a,ids])=>`<button type="button" class="ar" data-author="${esc(a)}" aria-pressed="${a===pAuthor}"><span>${esc(a)}</span><b>${ids.length}</b></button>`).join('')||'<p class="hint">No authors match.</p>';
   $('liveAuth').hidden=!API}
@@ -1121,7 +1124,104 @@ $('mMain').addEventListener('submit',e=>{const fm=e.target.closest('[data-nf]');
   (NOTES[fm.dataset.nf]||(NOTES[fm.dataset.nf]=[])).push({date:new Date().toLocaleDateString('en-CA'),text:t.slice(0,4000)});saveNotes();mRender(location.hash.slice(1))});
 $('mMain').addEventListener('click',e=>{const b=e.target.closest('[data-ndel]');if(!b)return;const [fid,i]=b.dataset.ndel.split(':');(NOTES[fid]||[]).splice(+i,1);saveNotes();mRender(location.hash.slice(1))});
 
-$('pFam').innerHTML=[['all','All model families'],...FAMILIES.map(f=>[f.id,f.name.replace(/ \(.*\)/,'')])].map(([k,l])=>`<button type="button" class="chip" data-pf="${k}" aria-pressed="${k===pFam}">${esc(l)}</button>`).join('');
+// ===================== Training and Fine-tuning tabs: method groups → methods → papers, with notes =====================
+Object.assign(PP,{
+'1412.6980':['Adam: A Method for Stochastic Optimization',2014,['Diederik P. Kingma','Jimmy Ba']],
+'1711.05101':['Decoupled Weight Decay Regularization (AdamW)',2017,['Ilya Loshchilov','Frank Hutter']],
+'1904.00962':['Large Batch Optimization for Deep Learning: Training BERT in 76 Minutes (LAMB)',2019,['Yang You','Cho-Jui Hsieh']],
+'2302.06675':['Symbolic Discovery of Optimization Algorithms (Lion)',2023,['Xiangning Chen','Quoc V. Le']],
+'1608.03983':['SGDR: Stochastic Gradient Descent with Warm Restarts',2016,['Ilya Loshchilov','Frank Hutter']],
+'1706.02677':['Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour',2017,['Priya Goyal','Kaiming He']],
+'1803.09820':['A Disciplined Approach to Neural Network Hyper-Parameters (one-cycle)',2018,['Leslie N. Smith']],
+'1502.03167':['Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift',2015,['Sergey Ioffe','Christian Szegedy']],
+'1607.06450':['Layer Normalization',2016,['Jimmy Lei Ba','Jamie Ryan Kiros','Geoffrey E. Hinton']],
+'1502.01852':['Delving Deep into Rectifiers (He initialization, PReLU)',2015,['Kaiming He','Xiangyu Zhang','Shaoqing Ren','Jian Sun']],
+'1207.0580':['Improving Neural Networks by Preventing Co-adaptation of Feature Detectors (dropout)',2012,['Geoffrey E. Hinton','Nitish Srivastava','Ilya Sutskever','Ruslan Salakhutdinov']],
+'1512.00567':['Rethinking the Inception Architecture for Computer Vision (label smoothing)',2015,['Christian Szegedy','Vincent Vanhoucke']],
+'1710.09412':['mixup: Beyond Empirical Risk Minimization',2017,['Hongyi Zhang','Moustapha Cisse','Yann N. Dauphin','David Lopez-Paz']],
+'1905.04899':['CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features',2019,['Sangdoo Yun','Dongyoon Han']],
+'1909.13719':['RandAugment: Practical Automated Data Augmentation with a Reduced Search Space',2019,['Ekin D. Cubuk','Barret Zoph','Jonathon Shlens','Quoc V. Le']],
+'1710.03740':['Mixed Precision Training',2017,['Paulius Micikevicius','Sharan Narang']],
+'1604.06174':['Training Deep Nets with Sublinear Memory Cost (gradient checkpointing)',2016,['Tianqi Chen','Bing Xu','Chiyuan Zhang','Carlos Guestrin']],
+'2403.03507':['GaLore: Memory-Efficient LLM Training by Gradient Low-Rank Projection',2024,['Jiawei Zhao','Anima Anandkumar','Yuandong Tian']],
+'1909.08053':['Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism',2019,['Mohammad Shoeybi','Bryan Catanzaro']],
+'1811.06965':['GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism',2018,['Yanping Huang','Zhifeng Chen']],
+'2306.07280':['Controlling Text-to-Image Diffusion by Orthogonal Finetuning (OFT)',2023,['Zeju Qiu','Weiyang Liu','Bernhard Schölkopf']],
+'2311.06243':['Parameter-Efficient Orthogonal Finetuning via Butterfly Factorization (BOFT)',2023,['Weiyang Liu','Zeju Qiu','Yao Feng','Yuliang Xiu']],
+'2405.17484':['Bridging the Gap between Low-rank and Orthogonal Adaptation via Householder Reflection Adaptation (HRA)',2024,['Shen Yuan','Haotian Liu','Hongteng Xu']],
+'1805.09298':['Learning towards Minimum Hyperspherical Energy',2018,['Weiyang Liu']],
+'2402.09353':['DoRA: Weight-Decomposed Low-Rank Adaptation',2024,['Shih-Yang Liu','Chien-Yi Wang','Hongxu Yin','Pavlo Molchanov','Yu-Chiang Frank Wang','Kwang-Ting Cheng','Min-Hung Chen']],
+'2303.10512':['AdaLoRA: Adaptive Budget Allocation for Parameter-Efficient Fine-Tuning',2023,['Qingru Zhang','Tuo Zhao']],
+'2402.12354':['LoRA+: Efficient Low Rank Adaptation of Large Models',2024,['Soufiane Hayou','Nikhil Ghosh','Bin Yu']],
+'2310.11454':['VeRA: Vector-based Random Matrix Adaptation',2023,['Dawid J. Kopiczko','Tijmen Blankevoort','Yuki M. Asano']],
+'2404.02948':['PiSSA: Principal Singular Values and Singular Vectors Adaptation of Large Language Models',2024,['Fanxu Meng','Zhaohui Wang','Muhan Zhang']],
+'2312.03732':['A Rank Stabilization Scaling Factor for Fine-Tuning with LoRA (rsLoRA)',2023,['Damjan Kalajdzievski']],
+'2310.08659':['LoftQ: LoRA-Fine-Tuning-Aware Quantization for Large Language Models',2023,['Yixiao Li','Tuo Zhao']],
+'1902.00751':['Parameter-Efficient Transfer Learning for NLP (adapters)',2019,['Neil Houlsby','Sylvain Gelly']],
+'2101.00190':['Prefix-Tuning: Optimizing Continuous Prompts for Generation',2021,['Xiang Lisa Li','Percy Liang']],
+'2104.08691':['The Power of Scale for Parameter-Efficient Prompt Tuning',2021,['Brian Lester','Rami Al-Rfou','Noah Constant']],
+'2110.07602':['P-Tuning v2: Prompt Tuning Can Be Comparable to Fine-tuning Across Scales and Tasks',2021,['Xiao Liu','Jie Tang']],
+'2205.05638':['Few-Shot Parameter-Efficient Fine-Tuning is Better and Cheaper than In-Context Learning (IA3)',2022,['Haokun Liu','Colin Raffel']],
+'2106.10199':['BitFit: Simple Parameter-efficient Fine-tuning for Transformer-based Masked Language-models',2021,['Elad Ben Zaken','Shauli Ravfogel','Yoav Goldberg']],
+'2203.12119':['Visual Prompt Tuning',2022,['Menglin Jia','Ser-Nam Lim']],
+'2110.04366':['Towards a Unified View of Parameter-Efficient Transfer Learning',2021,['Junxian He','Graham Neubig']],
+'2109.01652':['Finetuned Language Models Are Zero-Shot Learners (FLAN)',2021,['Jason Wei','Quoc V. Le']],
+'2402.01306':['KTO: Model Alignment as Prospect Theoretic Optimization',2024,['Kawin Ethayarajh','Douwe Kiela']],
+'2208.12242':['DreamBooth: Fine Tuning Text-to-Image Diffusion Models for Subject-Driven Generation',2022,['Nataniel Ruiz','Kfir Aberman']],
+'2208.01618':['An Image is Worth One Word: Personalizing Text-to-Image Generation using Textual Inversion',2022,['Rinon Gal','Daniel Cohen-Or']],
+'2302.05543':['Adding Conditional Control to Text-to-Image Diffusion Models (ControlNet)',2023,['Lvmin Zhang','Anyi Rao','Maneesh Agrawala']],
+'2502.19645':['Fine-Tuning Vision-Language-Action Models: Optimizing Speed and Success (OpenVLA-OFT)',2025,['Moo Jin Kim','Chelsea Finn','Percy Liang']],
+'1910.01108':['DistilBERT, a Distilled Version of BERT: Smaller, Faster, Cheaper and Lighter',2019,['Victor Sanh','Lysandre Debut','Julien Chaumond','Thomas Wolf']]});
+
+const CATS=[
+ {key:'training',label:'Training',prefix:'Training',intro:'How to train a model from scratch or pretrain a backbone: the optimizer, the schedule, normalization, regularization, memory tricks and scale. These apply whatever the architecture (CNN, ConvMixer, Transformer).',
+  title:'Training methods',groups:[
+  {id:'optimizers',name:'Optimizers',blurb:'How weights move each step. AdamW is the default for transformers; SGD with momentum is still strong for CNNs.',models:[M('Adam','Toronto, OpenAI',['1412.6980']),M('AdamW (decoupled weight decay)','Freiburg',['1711.05101']),M('LAMB (large batches)','Google',['1904.00962']),M('Lion','Google',['2302.06675'])]},
+  {id:'schedules',name:'Learning-rate schedules and warmup',blurb:'Warmup, cosine decay and restarts, and how to scale the learning rate with batch size.',models:[M('Cosine with warm restarts (SGDR)','Freiburg',['1608.03983']),M('Linear scaling and warmup','Meta',['1706.02677']),M('One-cycle policy','US Naval Research Lab',['1803.09820'])]},
+  {id:'normalization',name:'Normalization and initialization',blurb:'Keep activations and gradients well scaled so deep networks train at all.',models:[M('Batch normalization','Google',['1502.03167']),M('Layer normalization','Toronto',['1607.06450']),M('He initialization','Microsoft Research',['1502.01852']),M('Dropout','Toronto',['1207.0580'])]},
+  {id:'regularization',name:'Regularization and augmentation',blurb:'Make a model generalize instead of memorizing: soft labels, mixed images and automatic augmentation.',models:[M('Label smoothing','Google',['1512.00567']),M('Mixup','MIT, Meta',['1710.09412']),M('CutMix','NAVER Clova',['1905.04899']),M('RandAugment','Google',['1909.13719'])]},
+  {id:'memory',name:'Memory and speed',blurb:'Fit a bigger model or batch on the same GPU, and train faster.',models:[M('Mixed precision','NVIDIA, Baidu',['1710.03740']),M('Gradient checkpointing','University of Washington',['1604.06174']),M('FlashAttention','Stanford',['2205.14135']),M('GaLore (low-rank gradients)','Caltech, Meta',['2403.03507'])]},
+  {id:'distributed',name:'Distributed training',blurb:'Split data, layers or optimizer state across many GPUs.',models:[M('ZeRO / DeepSpeed','Microsoft',['1910.02054'],{repo:'microsoft/DeepSpeed'}),M('Megatron-LM (tensor parallel)','NVIDIA',['1909.08053']),M('GPipe (pipeline parallel)','Google',['1811.06965'])]},
+  {id:'scaling',name:'Compute budgets and scaling',blurb:'How to split a compute budget between model size and data.',models:[M('Kaplan scaling laws','OpenAI',['2001.08361']),M('Chinchilla','DeepMind',['2203.15556'])]},
+  {id:'pretraining',name:'Self-supervised pretraining',blurb:'Learn from unlabeled data first; the pretrained weights are what fine-tuning later adapts.',models:[M('SimCLR (contrastive)','Google',['2002.05709']),M('MAE (masked images)','Meta',['2111.06377']),M('DINOv2','Meta',['2304.07193']),M('BERT (masked language)','Google',['1810.04805'])]}]},
+ {key:'finetuning',label:'Fine-tuning',prefix:'Fine-tuning',intro:'How to adapt a model that is already pretrained, instead of training an architecture from scratch. Parameter-efficient methods change a small number of weights, or a structured transform of them, and keep most of the pretrained knowledge.',
+  title:'Fine-tuning methods',notes:[{date:'2026-12-09',text:'Orthogonal Finetuning (OFT) is a parameter-efficient fine-tuning (PEFT) method used to adapt an already-pretrained model—rather than a base architecture you train from scratch like ConvMixer or a Transformer. While ConvMixer + SE and Vision Transformers define the backbone structure of a neural network, OFT modifies how you update existing weights'}],groups:[
+  {id:'orthogonal',name:'Orthogonal fine-tuning (OFT and relatives)',blurb:'Multiply each frozen weight matrix by a learned orthogonal matrix (W→WR) instead of adding to it. Rotating the neurons together keeps the angles between them, so pretrained knowledge is preserved; the methods differ in how they make R cheap.',models:[
+    M('OFT','MPI Tübingen, Cambridge',['2306.07280'],{repo:'huggingface/peft'}),M('BOFT (butterfly factorization)','MPI Tübingen, Cambridge',['2311.06243'],{repo:'huggingface/peft'}),
+    M('HRA (Householder reflections)','Renmin University of China',['2405.17484'],{repo:'DaShenZi721/HRA'}),M('Hyperspherical energy (the idea OFT preserves)','Georgia Tech',['1805.09298'])]},
+  {id:'lowrank',name:'Low-rank adaptation (LoRA and variants)',blurb:'Add a trainable low-rank update to frozen weights (W→W+BA). The most widely used PEFT family; variants change the rank, scaling, initialization or what part of the weight is adapted.',models:[
+    M('LoRA','Microsoft',['2106.09685'],{repo:'huggingface/peft'}),M('QLoRA (4-bit base)','University of Washington',['2305.14314']),M('DoRA (magnitude + direction)','NVIDIA',['2402.09353'],{repo:'NVlabs/DoRA'}),
+    M('AdaLoRA (adaptive rank)','Georgia Tech, Microsoft',['2303.10512']),M('LoRA+ (separate learning rates)','Berkeley',['2402.12354']),M('rsLoRA (rank-stable scaling)','Tenyx',['2312.03732']),
+    M('PiSSA (principal-component init)','Peking University',['2404.02948']),M('VeRA (shared random matrices)','Amsterdam, Qualcomm',['2310.11454']),M('LoftQ (quantization-aware init)','Georgia Tech, Microsoft',['2310.08659'])]},
+  {id:'adapters',name:'Adapters, prompts and selective tuning',blurb:'Insert small modules, learn soft prompts, rescale activations, or tune only biases.',models:[
+    M('Adapters','Google',['1902.00751']),M('Prefix-tuning','Stanford',['2101.00190']),M('Prompt tuning','Google',['2104.08691']),M('P-tuning v2','Tsinghua',['2110.07602']),
+    M('IA3','UNC',['2205.05638']),M('BitFit (biases only)','Bar-Ilan University',['2106.10199']),M('Visual prompt tuning','Cornell, Meta',['2203.12119']),M('A unified view of PEFT','Carnegie Mellon',['2110.04366'])]},
+  {id:'alignment',name:'Instruction tuning and preference alignment',blurb:'Fine-tune on instructions, then on human or AI preferences.',models:[
+    M('Instruction tuning (FLAN)','Google',['2109.01652']),M('RLHF (InstructGPT)','OpenAI',['2203.02155']),M('DPO','Stanford',['2305.18290'],{repo:'huggingface/trl'}),M('KTO','Stanford, Contextual AI',['2402.01306']),M('GRPO','DeepSeek',['2402.03300'])]},
+  {id:'generative',name:'Fine-tuning image generators',blurb:'Teach a pretrained diffusion model a subject, a style or a new control signal. OFT was introduced here.',models:[
+    M('DreamBooth','Google',['2208.12242']),M('Textual inversion','Tel Aviv University, NVIDIA',['2208.01618']),M('ControlNet','Stanford',['2302.05543']),M('OFT for diffusion','MPI Tübingen, Cambridge',['2306.07280'])]},
+  {id:'robots',name:'Fine-tuning robot policies',blurb:'Adapt a pretrained vision-language-action model to a new robot or task. Note: "OFT" in OpenVLA-OFT means Optimized Fine-Tuning, a recipe, not orthogonal fine-tuning.',models:[
+    M('OpenVLA-OFT (Optimized Fine-Tuning recipe)','Stanford',['2502.19645']),M('OpenVLA with LoRA','Stanford, Berkeley, TRI',['2406.09246'],{repo:'openvla/openvla'}),M('π0 fine-tuning','Physical Intelligence',['2410.24164'],{repo:'Physical-Intelligence/openpi'}),M('SmolVLA fine-tuning','Hugging Face',['2506.01844'],{repo:'huggingface/lerobot'})]},
+  {id:'distillation',name:'Distillation into smaller models',blurb:'Train a small student to match a large teacher after fine-tuning, for cheaper inference.',models:[M('Knowledge distillation','Google',['1503.02531']),M('DistilBERT','Hugging Face',['1910.01108'])]}]}];
+
+for(const c of CATS)for(const g of c.groups)for(const m of g.models)for(const id of m.papers){
+  const p=PIDX[id]||(PIDX[id]={id,t:PP[id][0],y:PP[id][1],a:PP[id][2],topics:[],models:[],doms:[],fams:[]});p.fams=p.fams||[];
+  const tag=c.prefix+' › '+g.name;if(!p.topics.includes(tag))p.topics.push(tag);if(!p.models.includes(m.name))p.models.push(m.name);
+  if(!p.fams.includes(c.key))p.fams.push(c.key);for(const a of p.a)if(!(AUTH[a]||(AUTH[a]=[])).includes(id))AUTH[a].push(id);}
+
+const cHash=(c,g)=>'#'+c.key+(g?'-'+g:'');
+function cRender(c,h){const gid=h.slice(c.key.length+1),g=c.groups.find(x=>x.id===gid);
+  $(c.key+'Tree').innerHTML=`<a href="${cHash(c)}"${!g?' aria-current="page"':''}>All ${esc(c.label.toLowerCase())} methods</a>`+c.groups.map(x=>`<a href="${cHash(c,x.id)}" class="ts"${g===x?' aria-current="page"':''}>${esc(x.name)}</a>`).join('');
+  const crumb=`<nav class="crumb" aria-label="Breadcrumb"><a href="${cHash(c)}">${esc(c.label)}</a>${g?` › <span>${esc(g.name)}</span>`:''}</nav>`;
+  const fam={id:c.key,name:c.label,notes:c.notes||[]};
+  const body=g?groupHTML({id:c.key},g).replace(/href="#models-[a-z0-9-]+"/,`href="${cHash(c,g.id)}"`):`<nav class="nav scroll" aria-label="Groups">${c.groups.map(x=>`<a href="${cHash(c,x.id)}">${esc(x.name)}</a>`).join('')}</nav>`+notesHTML(fam)+c.groups.map(x=>groupHTML({id:c.key},x).replace(/href="#models-[a-z0-9-]+"/,`href="${cHash(c,x.id)}"`)).join('');
+  $(c.key+'Main').innerHTML=`${crumb}<h1>${esc(g?g.name:c.title)}</h1>${g?'':`<p class="lead">${esc(c.intro)}</p>`}${body}`}
+for(const c of CATS){
+  $(c.key+'Main').addEventListener('submit',e=>{const fm=e.target.closest('[data-nf]');if(!fm)return;e.preventDefault();const t=fm.querySelector('textarea').value.trim();if(!t)return;
+    (NOTES[c.key]||(NOTES[c.key]=[])).push({date:new Date().toLocaleDateString('en-CA'),text:t.slice(0,4000)});saveNotes();cRender(c,location.hash.slice(1))});
+  $(c.key+'Main').addEventListener('click',e=>{const b=e.target.closest('[data-ndel]');if(!b)return;(NOTES[c.key]||[]).splice(+b.dataset.ndel.split(':')[1],1);saveNotes();cRender(c,location.hash.slice(1))});}
+
+$('pFam').innerHTML=[['all','All families and methods'],...FAMILIES.map(f=>[f.id,f.name.replace(/ \(.*\)/,'')]),...CATS.map(c=>[c.key,c.label+' methods'])].map(([k,l])=>`<button type="button" class="chip" data-pf="${k}" aria-pressed="${k===pFam}">${esc(l)}</button>`).join('');
 $('pFam').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;pFam=b.dataset.pf;document.querySelectorAll('#pFam .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.pf===pFam));papersRender()});
 
 // ---------- Update everything ----------
