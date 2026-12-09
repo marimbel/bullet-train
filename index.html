@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bullet-Train</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"%3E%3Cpath d="M4 46h28M12 58h22M20 70h16" stroke="%23b794ff" stroke-width="6" stroke-linecap="round" fill="none"%3E%3C/path%3E%3Crect x="36" y="90" width="80" height="6" rx="3" fill="%23b794ff"%3E%3C/rect%3E%3Cpath d="M42 82V54C42 44 50 38 60 38H78C98 38 114 56 114 74V82Z" fill="%231a0f1f" stroke="%23b794ff" stroke-width="5" stroke-linejoin="round"%3E%3C/path%3E%3Cg stroke="%23c6f36b" stroke-width="2.5" stroke-linecap="round" fill="none"%3E%3Cpath d="M54 52L74 47M54 52L74 60M54 52L74 73M54 70L74 47M54 70L74 60M54 70L74 73M74 47L98 64M74 60L98 64M74 73L98 64"%3E%3C/path%3E%3C/g%3E%3Ccircle cx="54" cy="52" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="54" cy="70" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="74" cy="47" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="74" cy="60" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="74" cy="73" r="4.5" fill="%23b794ff"%3E%3C/circle%3E%3Ccircle cx="98" cy="64" r="5.5" fill="%23b794ff"%3E%3C/circle%3E%3C/svg%3E">
-<meta name="claude:search" content="Bullet-Train, an end-to-end workspace for planning AI and robot training builds. You chat with an AI and step through goal, data, hardware, training and deployment to get a training plan, a recommended home or cloud hardware rig with GPUs, robot kits, cameras and controllers, and a cost estimate; save builds, filter example builds, browse models and papers by field and method, search papers by author, and read the latest AI news in a RAG feed. Dark plum three-column layout with a builds library, guided steps and a parts list, like a lab notebook crossed with a PC part picker.">
+<meta name="claude:search" content="Bullet-Train, an end-to-end workspace for planning AI and robot training builds. You chat with an AI and step through goal, data, hardware, training and deployment to get a training plan, a recommended home or cloud hardware rig with GPUs, robot kits, cameras and controllers, and a cost estimate; save builds, filter example builds, browse models and papers by field and method or by model family such as CNNs and transformers, keep notes per family, search papers by author, and read the latest AI news in a RAG feed. Dark plum three-column layout with a builds library, guided steps and a parts list, like a lab notebook crossed with a PC part picker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +52,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
 </style>
 <header class="top">
   <div class="logo"><svg viewBox="0 0 120 120" width="34" height="34" aria-hidden="true" style="flex:none"><path d="M4 46h28M12 58h22M20 70h16" stroke="#b794ff" stroke-width="6" stroke-linecap="round" fill="none"></path><rect x="36" y="90" width="80" height="6" rx="3" fill="#b794ff"></rect><path d="M42 82V54C42 44 50 38 60 38H78C98 38 114 56 114 74V82Z" fill="#1a0f1f" stroke="#b794ff" stroke-width="5" stroke-linejoin="round"></path><g stroke="#c6f36b" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M54 52L74 47M54 52L74 60M54 52L74 73M54 70L74 47M54 70L74 60M54 70L74 73M74 47L98 64M74 60L98 64M74 73L98 64"></path></g><circle cx="54" cy="52" r="4.5" fill="#b794ff"></circle><circle cx="54" cy="70" r="4.5" fill="#b794ff"></circle><circle cx="74" cy="47" r="4.5" fill="#b794ff"></circle><circle cx="74" cy="60" r="4.5" fill="#b794ff"></circle><circle cx="74" cy="73" r="4.5" fill="#b794ff"></circle><circle cx="98" cy="64" r="5.5" fill="#b794ff"></circle></svg><span>Bullet-Train</span></div>
-  <nav class="tabs scroll" aria-label="Views"><a href="#build">Build</a><a href="#explore">Explore</a><a href="#papers">Papers &amp; authors</a><a href="#research">Research</a><a href="#rag">RAG</a><a href="#live">Live training</a></nav>
+  <nav class="tabs scroll" aria-label="Views"><a href="#build">Build</a><a href="#explore">Explore</a><a href="#models">Models</a><a href="#papers">Papers &amp; authors</a><a href="#research">Research</a><a href="#rag">RAG</a><a href="#live">Live training</a></nav>
   <button class="btn fill" id="newB" type="button">New build</button>
 </header>
 <details class="conn" id="connBox"><summary><span class="dot" id="connDot"></span><b id="connLabel">Backend not connected</b> · live search, AI chat and training streams use your Bullet-Train API</summary>
@@ -297,11 +297,19 @@ pre{background:#120a16;border:1px solid var(--ln);border-radius:8px;padding:12px
 .pctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.pctl>div{flex:1 1 260px}
 </style>
 <main data-view="explore" class="exw" hidden><nav class="tree" id="exTree" aria-label="Topics"></nav><section class="exm" id="exMain"></section></main>
+<style>
+.notes .note-c{border:1px solid var(--ln);border-radius:12px;background:var(--pan);padding:14px;display:grid;gap:6px}
+.notes .note-c.pin{border-color:var(--pur);background:#241640}
+.notes .note-c p{margin:0;white-space:pre-wrap}.notes .note-c .m{font-size:13px;color:var(--pur)}
+.nf{display:grid;gap:8px;max-width:720px}
+</style>
+<main data-view="models" class="exw" hidden><nav class="tree" id="mTree" aria-label="Model families"></nav><section class="exm" id="mMain"></section></main>
 <main class="vw" data-view="papers" hidden>
   <div><h1 style="font-size:clamp(28px,3.4vw,38px)">Papers and authors</h1><p class="hint" style="font-size:15px;margin-top:6px">Search the index by title, author, method or model. Lead authors are listed; full author lists are on arXiv.</p></div>
   <div class="pctl"><div><label for="pq">Search papers</label><input id="pq" type="search" placeholder="diffusion, Chelsea Finn, VLA, 2024…" style="margin-top:6px"></div>
     <div style="flex:0 1 200px"><label for="pSort">Sort</label><select id="pSort" style="margin-top:6px"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="title">Title A–Z</option></select></div></div>
   <div class="chips" id="pDom" aria-label="Filter by field"></div>
+  <div class="chips" id="pFam" aria-label="Filter by model family"></div>
   <div class="pw">
     <aside class="authc"><label for="aq">Authors</label><input id="aq" type="search" placeholder="Filter authors"><div class="authl" id="authList"></div>
       <button class="btn sm" id="liveAuth" type="button" hidden>Search all of Semantic Scholar</button><div id="liveOut"></div></aside>
@@ -645,13 +653,14 @@ function render(){
 }
 
 // ---------- Views, backend, Claude ----------
-const VIEWS=['build','explore','papers','research','rag','live'];let view='build';
-function route(){const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;else if(/^explore-[a-z0-9-]+$/.test(h))view='explore';else if(!h)view='build';else return;
+const VIEWS=['build','explore','models','papers','research','rag','live'];let view='build';
+function route(){const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;else if(/^explore-[a-z0-9-]+$/.test(h))view='explore';else if(/^models-[a-z0-9-]+$/.test(h))view='models';else if(!h)view='build';else return;
   document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==view);
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
   if(view==='research'&&!$('rqOut').children.length)runSearch();
   if(view==='rag'&&!$('ragOut').children.length)loadNews();
   if(view==='explore'){exRender(h||'explore');window.scrollTo(0,0)}
+  if(view==='models'){mRender(h||'models');window.scrollTo(0,0)}
   if(view==='papers')papersRender();}
 window.addEventListener('hashchange',route);
 let API=store.get('trainpath-api');
@@ -997,15 +1006,15 @@ function exRender(h){const parts=h.replace(/^explore-?/,'');const d=TAXO.find(x=
 $('exMain').addEventListener('click',e=>{const b=e.target.closest('[data-build]');if(!b)return;const [di,si]=b.dataset.build.split('/'),sub=TAXO.find(x=>x.id===di).subs.find(x=>x.id===si);
   S={...BASE,...S,...sub.build,name:sub.name+' build',desc:'',goal:''};if(!TASKS[S.dom].some(t=>t[0]===S.task))S.task=TASKS[S.dom][0][0];curId=null;fill();update();goStep(1);location.hash='#build';addMsg('assistant',`Started a **${sub.name}** build. Describe the task and your data, and I'll fill in the rest.`)});
 
-let pAuthor='',pDom='all';
+let pAuthor='',pDom='all',pFam='all';
 $('pDom').innerHTML=[['all','All fields'],...TAXO.map(d=>[d.id,d.name])].map(([k,l])=>`<button type="button" class="chip" data-pd="${k}" aria-pressed="${k===pDom}">${esc(l)}</button>`).join('');
 function papersRender(){const q=$('pq').value.trim().toLowerCase(),sort=$('pSort').value;
-  let list=Object.values(PIDX).filter(p=>(pDom==='all'||p.doms.includes(pDom))&&(!pAuthor||p.a.includes(pAuthor))&&(!q||q.split(/\s+/).every(w=>(p.t+' '+p.a.join(' ')+' '+p.topics.join(' ')+' '+p.models.join(' ')+' '+p.id).toLowerCase().includes(w))));
+  let list=Object.values(PIDX).filter(p=>(pDom==='all'||p.doms.includes(pDom))&&(pFam==='all'||p.fams.includes(pFam))&&(!pAuthor||p.a.includes(pAuthor))&&(!q||q.split(/\s+/).every(w=>(p.t+' '+p.a.join(' ')+' '+p.topics.join(' ')+' '+p.models.join(' ')+' '+p.id).toLowerCase().includes(w))));
   list.sort(sort==='old'?(a,b)=>a.y-b.y:sort==='title'?(a,b)=>a.t.localeCompare(b.t):(a,b)=>b.y-a.y);
   $('pAuth').hidden=!pAuthor;$('pAuth').innerHTML=pAuthor?`Author: <b>${esc(pAuthor)}</b> <button type="button" class="btn sm" id="pAuthX">Clear</button>`:'';
   $('pCount').textContent=`${list.length} of ${Object.keys(PIDX).length} papers`;
-  $('pRes').innerHTML=list.map(p=>`<article class="it"><a class="t" href="${ax(p.id)}">${esc(p.t)}</a><span class="m">${p.y} · ${esc(p.models.join(', '))}</span><div class="aus">${p.a.map(authBtn).join('')}</div><div class="tps">${p.topics.map(t=>{const d=TAXO.find(x=>t.startsWith(x.name)),s=d.subs.find(y=>t.endsWith(y.name));return `<a href="${exHash(d.id,s.id)}">${esc(t)}</a>`}).join('')}</div></article>`).join('')||'<p class="hint">No papers match. Try fewer words or another field.</p>';
-  const aq=$('aq').value.trim().toLowerCase(),auths=Object.entries(AUTH).filter(([a,ids])=>(!aq||a.toLowerCase().includes(aq))&&(pDom==='all'||ids.some(i=>PIDX[i].doms.includes(pDom)))).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0]));
+  $('pRes').innerHTML=list.map(p=>`<article class="it"><a class="t" href="${ax(p.id)}">${esc(p.t)}</a><span class="m">${p.y} · ${esc(p.models.join(', '))}</span><div class="aus">${p.a.map(authBtn).join('')}</div><div class="tps">${p.topics.map(t=>{if(t.startsWith('Models ›')){const f=FAMILIES.find(x=>t.includes('› '+x.name.replace(/ \(.*\)/,'')+' ›')),g=f&&f.groups.find(y=>t.endsWith(y.name));return f&&g?`<a href="${mHash(f.id,g.id)}">${esc(t)}</a>`:`<span>${esc(t)}</span>`}const d=TAXO.find(x=>t.startsWith(x.name)),s=d&&d.subs.find(y=>t.endsWith(y.name));return d&&s?`<a href="${exHash(d.id,s.id)}">${esc(t)}</a>`:`<span>${esc(t)}</span>`}).join('')}</div></article>`).join('')||'<p class="hint">No papers match. Try fewer words or another field.</p>';
+  const aq=$('aq').value.trim().toLowerCase(),auths=Object.entries(AUTH).filter(([a,ids])=>(!aq||a.toLowerCase().includes(aq))&&(pDom==='all'||ids.some(i=>PIDX[i].doms.includes(pDom)))&&(pFam==='all'||ids.some(i=>PIDX[i].fams.includes(pFam)))).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0]));
   $('authList').innerHTML=auths.slice(0,80).map(([a,ids])=>`<button type="button" class="ar" data-author="${esc(a)}" aria-pressed="${a===pAuthor}"><span>${esc(a)}</span><b>${ids.length}</b></button>`).join('')||'<p class="hint">No authors match.</p>';
   $('liveAuth').hidden=!API}
 ['pq','aq'].forEach(id=>$(id).addEventListener('input',papersRender));$('pSort').addEventListener('change',papersRender);
@@ -1017,6 +1026,103 @@ $('liveAuth').addEventListener('click',async()=>{const name=pAuthor||$('aq').val
   try{const j=await (await api('/api/authors?q='+encodeURIComponent(name))).json();
     $('liveOut').innerHTML=(j.items||[]).map(a=>`<article class="it"><b>${esc(a.name)}</b><span class="m">${esc([a.affiliations,a.paperCount!=null?a.paperCount+' papers':'',a.citationCount!=null?a.citationCount.toLocaleString('en-US')+' citations':'',a.hIndex!=null?'h-index '+a.hIndex:''].filter(Boolean).join(' · '))}</span><ul class="pl">${(a.papers||[]).map(p=>`<li class="pr">${safeUrl(p.url)?`<a class="t" href="${esc(safeUrl(p.url))}">${esc(p.title)}</a>`:esc(p.title)}<span class="m">${esc(String(p.year||''))}</span></li>`).join('')}</ul></article>`).join('')||'<p class="hint">No authors found.</p>'}
   catch(err){$('liveOut').textContent='Could not reach the API: '+err.message}});
+
+// ===================== Models: families → groups → models → papers, with notes =====================
+Object.assign(PP,{
+'1709.01507':['Squeeze-and-Excitation Networks',2017,['Jie Hu','Li Shen','Gang Sun']],
+'1810.12348':['Gather-Excite: Exploiting Feature Context in Convolutional Neural Networks',2018,['Jie Hu','Li Shen','Samuel Albanie','Gang Sun','Andrea Vedaldi']],
+'1807.06521':['CBAM: Convolutional Block Attention Module',2018,['Sanghyun Woo','Jongchan Park','Joon-Young Lee','In So Kweon']],
+'1903.06586':['Selective Kernel Networks (SKNet)',2019,['Xiang Li','Wenhai Wang','Xiaolin Hu','Jian Yang']],
+'1904.11492':['GCNet: Non-local Networks Meet Squeeze-Excitation Networks and Beyond',2019,['Yue Cao','Jiarui Xu','Stephen Lin','Fangyun Wei','Han Hu']],
+'1910.03151':['ECA-Net: Efficient Channel Attention for Deep Convolutional Neural Networks',2019,['Qilong Wang','Banggu Wu','Pengfei Zhu','Peihua Li','Wangmeng Zuo','Qinghua Hu']],
+'2103.02907':['Coordinate Attention for Efficient Mobile Network Design',2021,['Qibin Hou','Daquan Zhou','Jiashi Feng']],
+'2004.08955':['ResNeSt: Split-Attention Networks',2020,['Hang Zhang','Alexander Smola']],
+'1711.07971':['Non-local Neural Networks',2017,['Xiaolong Wang','Ross Girshick','Abhinav Gupta','Kaiming He']],
+'1904.09925':['Attention Augmented Convolutional Networks',2019,['Irwan Bello','Barret Zoph','Ashish Vaswani','Jonathon Shlens','Quoc V. Le']],
+'2111.07624':['Attention Mechanisms in Computer Vision: A Survey',2021,['Meng-Hao Guo','Shi-Min Hu']],
+'2201.09792':['Patches Are All You Need? (ConvMixer)',2022,['Asher Trockman','J. Zico Kolter']],
+'2105.01601':['MLP-Mixer: An all-MLP Architecture for Vision',2021,['Ilya Tolstikhin','Neil Houlsby','Alexey Dosovitskiy']],
+'2105.03404':['ResMLP: Feedforward Networks for Image Classification with Data-Efficient Training',2021,['Hugo Touvron','Hervé Jégou']],
+'1905.11946':['EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks',2019,['Mingxing Tan','Quoc V. Le']],
+'1905.02244':['Searching for MobileNetV3',2019,['Andrew Howard','Quoc V. Le','Hartwig Adam']],
+'1704.04861':['MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications',2017,['Andrew G. Howard','Hartwig Adam']],
+'1409.1556':['Very Deep Convolutional Networks for Large-Scale Image Recognition (VGG)',2014,['Karen Simonyan','Andrew Zisserman']],
+'1409.4842':['Going Deeper with Convolutions (GoogLeNet)',2014,['Christian Szegedy','Wei Liu','Yangqing Jia']],
+'1608.06993':['Densely Connected Convolutional Networks (DenseNet)',2016,['Gao Huang','Zhuang Liu','Laurens van der Maaten','Kilian Q. Weinberger']],
+'1810.04805':['BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding',2018,['Jacob Devlin','Ming-Wei Chang','Kenton Lee','Kristina Toutanova']],
+'2005.14165':['Language Models are Few-Shot Learners (GPT-3)',2020,['Tom B. Brown','OpenAI']],
+'2012.12877':['Training Data-Efficient Image Transformers and Distillation through Attention (DeiT)',2020,['Hugo Touvron','Hervé Jégou']],
+'2111.00396':['Efficiently Modeling Long Sequences with Structured State Spaces (S4)',2021,['Albert Gu','Karan Goel','Christopher Ré']],
+'2312.00752':['Mamba: Linear-Time Sequence Modeling with Selective State Spaces',2023,['Albert Gu','Tri Dao']],
+'1409.3215':['Sequence to Sequence Learning with Neural Networks',2014,['Ilya Sutskever','Oriol Vinyals','Quoc V. Le']],
+'1406.1078':['Learning Phrase Representations using RNN Encoder-Decoder (GRU)',2014,['Kyunghyun Cho','Yoshua Bengio']],
+'1409.0473':['Neural Machine Translation by Jointly Learning to Align and Translate (attention)',2014,['Dzmitry Bahdanau','Kyunghyun Cho','Yoshua Bengio']],
+'1701.06538':['Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer',2017,['Noam Shazeer','Geoffrey Hinton','Jeff Dean']],
+'1406.2661':['Generative Adversarial Networks',2014,['Ian J. Goodfellow','Yoshua Bengio']],
+'1312.6114':['Auto-Encoding Variational Bayes (VAE)',2013,['Diederik P. Kingma','Max Welling']],
+'1609.02907':['Semi-Supervised Classification with Graph Convolutional Networks',2016,['Thomas N. Kipf','Max Welling']],
+'1710.10903':['Graph Attention Networks',2017,['Petar Veličković','Yoshua Bengio']]});
+
+const FAMILIES=[
+ {id:'cnn',name:'Convolutional networks (CNN)',blurb:'Networks built from convolutions: weight sharing over space gives strong image priors, low memory and good results on small datasets.',
+  notes:[{date:'2026-12-09',text:'am interested in the parallels between squeeze and excitation and the attention mechanism. Although your suggestions did not improve the accuracy of your training in any measurable way, I was interested to learn about the nonlinearity SE adds to the convolution network to emphasize useful features. ConvMixer with SE are comparable to Transformers with less compute, lower memory and date requirements.'}],
+  groups:[
+  {id:'se',name:'Squeeze-and-excitation and channel attention',blurb:'SE squeezes each channel to one number with global average pooling, passes the vector through a small bottleneck with a ReLU and a sigmoid, and rescales the channels by the result. That learned, input-dependent reweighting is channel attention; the papers below refine where and how it looks.',models:[
+    M('SENet','Momenta, Oxford',['1709.01507'],{repo:'hujie-frank/SENet'}),M('Gather-Excite','Oxford, Momenta',['1810.12348']),M('CBAM (channel + spatial)','KAIST',['1807.06521']),
+    M('SKNet (attention over kernel sizes)','Nanjing Univ. of Sci. & Tech.',['1903.06586']),M('ECA-Net (SE without the bottleneck)','Tianjin University',['1910.03151']),
+    M('Coordinate attention','NUS',['2103.02907']),M('ResNeSt (split attention)','Amazon',['2004.08955'])]},
+  {id:'attention',name:'Attention inside CNNs',blurb:'Where SE meets self-attention. Self-attention weighs positions by pairwise similarity; SE weighs channels by global context. GCNet shows a simplified non-local (self-attention) block collapses to an SE-like global-context block.',models:[
+    M('Non-local networks','CMU, Meta',['1711.07971']),M('GCNet','Tsinghua, Microsoft Research Asia',['1904.11492']),M('Attention-augmented convolution','Google Brain',['1904.09925']),M('Survey: attention in vision','Tsinghua',['2111.07624'])]},
+  {id:'convmixer',name:'ConvMixer and patch-based mixers',blurb:'Models that cut the image into patches and alternate spatial mixing and channel mixing at one resolution. ConvMixer does both with plain convolutions, which isolates how much of ViT’s strength comes from patches.',models:[
+    M('ConvMixer','Carnegie Mellon, Bosch',['2201.09792'],{repo:'locuslab/convmixer'}),M('MLP-Mixer','Google',['2105.01601']),M('ResMLP','Meta',['2105.03404']),M('ViT (the comparison point)','Google',['2010.11929']),M('ConvNeXt','Meta, Berkeley',['2201.03545'])]},
+  {id:'efficient',name:'Efficient and mobile CNNs',blurb:'Depthwise separable convolutions, scaling rules and SE blocks tuned for phones and edge boards.',models:[
+    M('MobileNet','Google',['1704.04861']),M('MobileNetV3 (uses SE)','Google',['1905.02244']),M('EfficientNet (uses SE)','Google',['1905.11946'],{repo:'huggingface/pytorch-image-models'})]},
+  {id:'classic',name:'Classic and residual CNNs',blurb:'The backbones the rest build on.',models:[
+    M('VGG','Oxford',['1409.1556']),M('GoogLeNet / Inception','Google',['1409.4842']),M('ResNet','Microsoft Research',['1512.03385']),M('DenseNet','Cornell, Tsinghua, Meta',['1608.06993'])]}]},
+ {id:'transformer',name:'Transformers',blurb:'Attention over all tokens at once; the default for language and, with patches, for vision.',groups:[
+  {id:'language',name:'Language transformers',blurb:'Encoders, decoders and the scaling that made them general.',models:[M('Transformer','Google',['1706.03762']),M('BERT','Google',['1810.04805']),M('GPT-3','OpenAI',['2005.14165']),M('Llama 3','Meta',['2407.21783'])]},
+  {id:'vision',name:'Vision transformers',blurb:'Patches as tokens; data-efficient training and hierarchical variants.',models:[M('ViT','Google',['2010.11929']),M('DeiT','Meta',['2012.12877']),M('Swin Transformer','Microsoft Research',['2103.14030'])]},
+  {id:'efficiency',name:'Making attention cheaper',blurb:'Exact attention with less memory traffic.',models:[M('FlashAttention','Stanford',['2205.14135'])]}]},
+ {id:'moe',name:'Mixture-of-experts',blurb:'Many expert sub-networks with a router, so only a fraction of the weights run per token.',groups:[
+  {id:'sparse',name:'Sparse expert layers and MoE LLMs',blurb:'From the first sparsely gated layer to frontier MoE models.',models:[M('Sparsely-gated MoE','Google',['1701.06538']),M('Switch Transformer','Google',['2101.03961']),M('Mixtral','Mistral AI',['2401.04088']),M('DeepSeek-V3','DeepSeek',['2412.19437'])]}]},
+ {id:'ssm',name:'State-space models',blurb:'Linear-time sequence models that scale to very long inputs.',groups:[
+  {id:'s4mamba',name:'S4 and Mamba',blurb:'Structured state spaces, then input-dependent selection.',models:[M('S4','Stanford',['2111.00396']),M('Mamba','Carnegie Mellon, Princeton',['2312.00752'])]}]},
+ {id:'rnn',name:'Recurrent networks',blurb:'Sequence models with a hidden state; where neural attention began.',groups:[
+  {id:'seq',name:'Encoder-decoders and the first attention',blurb:'Bahdanau attention is the ancestor of the Transformer’s.',models:[M('Seq2seq','Google',['1409.3215']),M('GRU encoder-decoder','Montreal',['1406.1078']),M('Bahdanau attention','Montreal',['1409.0473'])]}]},
+ {id:'generative',name:'Generative models',blurb:'Models that learn to produce data: adversarial, variational, diffusion and flow.',groups:[
+  {id:'classic-gen',name:'GANs and VAEs',blurb:'The two classic families.',models:[M('GAN','Montreal',['1406.2661']),M('VAE','Amsterdam',['1312.6114'])]},
+  {id:'diffusion',name:'Diffusion and flow matching',blurb:'Denoising and straight-line flows; also the basis of diffusion robot policies.',models:[M('DDPM','Berkeley',['2006.11239']),M('Latent diffusion','LMU Munich, Runway',['2112.10752']),M('DiT','Berkeley, NYU',['2212.09748']),M('Flow matching','Meta',['2210.02747'])]}]},
+ {id:'gnn',name:'Graph neural networks',blurb:'Message passing over graphs: molecules, meshes, scenes and robot morphologies.',groups:[
+  {id:'gcn',name:'Graph convolution and graph attention',blurb:'Spectral-inspired convolution, then attention over neighbors.',models:[M('GCN','Amsterdam',['1609.02907']),M('GAT','Cambridge, Montreal',['1710.10903'])]}]}];
+
+// Add model families to the paper index
+for(const f of FAMILIES)for(const g of f.groups)for(const m of g.models)for(const id of m.papers){
+  const p=PIDX[id]||(PIDX[id]={id,t:PP[id][0],y:PP[id][1],a:PP[id][2],topics:[],models:[],doms:[]});
+  const tag='Models › '+f.name.replace(/ \(.*\)/,'')+' › '+g.name;if(!p.topics.includes(tag))p.topics.push(tag);if(!p.models.includes(m.name))p.models.push(m.name);
+  p.fams=[...new Set([...(p.fams||[]),f.id])];if(!AUTH[p.a[0]]||!AUTH[p.a[0]].includes(id))for(const a of p.a)if(!(AUTH[a]||(AUTH[a]=[])).includes(id))AUTH[a].push(id);}
+for(const p of Object.values(PIDX))p.fams=p.fams||[];
+
+// Notes: built-in saved notes plus the viewer's own, kept in this browser
+let NOTES={};try{NOTES=JSON.parse(store.get('bt-notes')||'{}');if(!NOTES||typeof NOTES!=='object')NOTES={}}catch(e){NOTES={}}
+const saveNotes=()=>store.set('bt-notes',JSON.stringify(NOTES));
+const mHash=(f,g)=>'#models'+(f?'-'+f:'')+(g?'-'+g:'');
+function mTree(fId,gId){$('mTree').innerHTML=`<a href="#models"${!fId?' aria-current="page"':''}>All model families</a>`+FAMILIES.map(f=>`<div class="tg"><a href="${mHash(f.id)}" class="td"${fId===f.id&&!gId?' aria-current="page"':''}>${esc(f.name)}</a>${fId===f.id?f.groups.map(g=>`<a href="${mHash(f.id,g.id)}" class="ts"${gId===g.id?' aria-current="page"':''}>${esc(g.name)}</a>`).join(''):''}</div>`).join('')}
+const groupHTML=(f,g)=>`<section class="sec" id="grp-${g.id}"><h3><a href="${mHash(f.id,g.id)}" style="color:inherit;text-decoration:none">${esc(g.name)}</a></h3><p class="lead" style="font-size:16px">${esc(g.blurb)}</p><div class="mg">${g.models.map(m=>`<article class="mc"><header><h2>${esc(m.name)}</h2><span class="org">${esc(m.org)}</span></header><ul class="pl">${m.papers.map(paperRow).join('')}</ul><div class="links">${m.repo?`<a href="${gh(m.repo)}">Code: ${esc(m.repo)}</a>`:''}<a href="${hf(m.name.split(/[ /(]/)[0])}">Models on Hugging Face</a></div></article>`).join('')}</div></section>`;
+function notesHTML(f){const mine=NOTES[f.id]||[];const all=(f.notes||[]).map(n=>({...n,pinned:true})).concat(mine);
+  return `<section class="sec notes"><h3>Notes</h3>${all.length?all.map((n,i)=>`<article class="note-c${n.pinned?' pin':''}"><div class="m">${esc(n.date)}${n.pinned?' · saved from chat':''}</div><p>${esc(n.text)}</p>${n.pinned?'':`<button type="button" class="btn sm" data-ndel="${f.id}:${i-(f.notes||[]).length}">Delete</button>`}</article>`).join(''):'<p class="hint">No notes yet.</p>'}
+    <form class="nf" data-nf="${f.id}"><label for="nt-${f.id}">Add a note to ${esc(f.name.replace(/ \(.*\)/,''))}</label><textarea id="nt-${f.id}" placeholder="What you learned, what to try next…"></textarea><button class="btn sm" type="submit">Save note</button><p class="hint">Your notes are kept in this browser.</p></form></section>`}
+function mRender(h){const parts=h.replace(/^models-?/,'');const f=FAMILIES.find(x=>parts===x.id||parts.startsWith(x.id+'-'));const g=f&&parts.length>f.id.length?f.groups.find(x=>x.id===parts.slice(f.id.length+1)):null;
+  mTree(f&&f.id,g&&g.id);const crumb=`<nav class="crumb" aria-label="Breadcrumb"><a href="#models">Models</a>${f?` › <a href="${mHash(f.id)}">${esc(f.name)}</a>`:''}${g?` › <span>${esc(g.name)}</span>`:''}</nav>`;
+  const papers=x=>new Set(x.groups.flatMap(y=>y.models.flatMap(m=>m.papers))).size;
+  if(!f){$('mMain').innerHTML=`${crumb}<h1>Papers by model family</h1><p class="lead">Each family lists its models and the papers behind them, plus your notes. Click an author to see all of their papers in the index.</p><div class="dg">${FAMILIES.map(x=>`<a class="dc" href="${mHash(x.id)}"><b>${esc(x.name)}</b><span>${esc(x.blurb)}</span><small>${x.groups.length} groups · ${papers(x)} papers${(n=>n?` · ${n} note${n===1?'':'s'}`:'')((x.notes||[]).length+(NOTES[x.id]||[]).length)}</small></a>`).join('')}</div>`;return}
+  if(g){$('mMain').innerHTML=`${crumb}<h1>${esc(g.name)}</h1>`+groupHTML(f,g).replace(/^<section class="sec"[^>]*><h3>.*?<\/h3>/,'<section class="sec">');return}
+  $('mMain').innerHTML=`${crumb}<h1>${esc(f.name)}</h1><p class="lead">${esc(f.blurb)}</p><nav class="nav scroll" aria-label="Groups">${f.groups.map(x=>`<a href="${mHash(f.id,x.id)}">${esc(x.name)}</a>`).join('')}</nav>`+notesHTML(f)+f.groups.map(x=>groupHTML(f,x)).join('')}
+$('mMain').addEventListener('submit',e=>{const fm=e.target.closest('[data-nf]');if(!fm)return;e.preventDefault();const t=fm.querySelector('textarea').value.trim();if(!t)return;
+  (NOTES[fm.dataset.nf]||(NOTES[fm.dataset.nf]=[])).push({date:new Date().toLocaleDateString('en-CA'),text:t.slice(0,4000)});saveNotes();mRender(location.hash.slice(1))});
+$('mMain').addEventListener('click',e=>{const b=e.target.closest('[data-ndel]');if(!b)return;const [fid,i]=b.dataset.ndel.split(':');(NOTES[fid]||[]).splice(+i,1);saveNotes();mRender(location.hash.slice(1))});
+
+$('pFam').innerHTML=[['all','All model families'],...FAMILIES.map(f=>[f.id,f.name.replace(/ \(.*\)/,'')])].map(([k,l])=>`<button type="button" class="chip" data-pf="${k}" aria-pressed="${k===pFam}">${esc(l)}</button>`).join('');
+$('pFam').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;pFam=b.dataset.pf;document.querySelectorAll('#pFam .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.pf===pFam));papersRender()});
 
 // ---------- Update everything ----------
 function update(){syncHW();units();stepsUI();tiersUI();rigUI();render();deployUI();libUI();savedState();saveDraft()}
