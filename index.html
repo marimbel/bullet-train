@@ -1425,7 +1425,9 @@ $('cmpMain').addEventListener('click',e=>{const t=e.target.closest('button');if(
  if(t.dataset.cdom){CS.dom=t.dataset.cdom;cmpRe()}
  else if(t.dataset.cpick){const l=CS.pick[CS.dom],k=t.dataset.cpick,i=l.indexOf(k);i>=0?l.splice(i,1):l.length<8&&l.push(k);cmpRe()}
  else if(t.dataset.cseg){const [a,b]=t.dataset.cseg.split('.'),v=isNaN(+t.dataset.v)?t.dataset.v:+t.dataset.v;b?CS[a][b]=v:CS[a]=v;cmpRe()}
- else if(t.id==='benchDl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('benchSrc').textContent.trim()+'\n'],{type:'text/x-python'}));a.download='bench_compare.py';document.body.appendChild(a);a.click();a.remove()}
+ else if(t.id==='benchDl'){const data=$('benchSrc').textContent.trim()+'\n';
+  const blob=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/x-python'}));a.download='bench_compare.py';document.body.appendChild(a);a.click();a.remove()};
+  if(window.claude&&typeof window.claude.use==='function'){window.claude.use('downloads').then(dl=>{if(!dl){$('measMsg')&&($('measMsg').textContent='Downloads are not available here; use Copy instead.');return}return dl.save({filename:'bench_compare.py',data})}).catch(()=>{const m=$('measMsg');if(m)m.textContent='The download was cancelled or blocked; use Copy instead.'})}else blob()}
  else if(t.id==='benchCp'){navigator.clipboard?.writeText($('benchSrc').textContent.trim()+'\n').then(()=>{t.textContent='Copied'},()=>{t.textContent='Copy failed'})}
  else if(t.id==='measAdd')importMeas($('measIn').value);
  else if(t.id==='measClear'){MEAS=[];try{localStorage.removeItem('bt-measured')}catch(e){}cmpRe()}});
