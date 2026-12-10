@@ -50,9 +50,27 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
 .seg button{min-height:42px;padding:6px 14px;border-radius:8px;border:1px solid var(--ln);background:var(--pan);cursor:pointer;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--lime);color:#1a0f1f;border-color:var(--lime);font-weight:600}
 </style>
+<style>
+.cmpw{max-width:1100px;margin:0 auto;padding:18px clamp(14px,2vw,28px) 60px;display:grid;gap:16px}
+.cmpw h1{font:600 28px "Inter Tight",Inter,sans-serif;margin:0}
+.bars{border:1px solid var(--ln);border-radius:12px;padding:14px;background:var(--pan2);display:grid;gap:8px}
+.bars h4{margin:0 0 4px;font:600 15px Inter,sans-serif}.bars h4 span{color:var(--mu);font-weight:400}
+.br{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) minmax(110px,auto);gap:10px;align-items:center;font-size:14px}
+.bn{color:var(--ink)}.bt{height:12px;background:var(--pan);border-radius:6px;overflow:hidden}.bt i{display:block;height:100%;background:var(--lime);border-radius:6px}.bt i.best{background:var(--pur)}
+.bv{font-variant-numeric:tabular-nums}.bv em{font-style:normal;color:var(--pur);font-size:12px;margin-inline-start:4px}.bv small,.ctbl small{display:block;color:var(--mu);font-size:12px}
+@media(max-width:620px){.br{grid-template-columns:1fr auto}.bt{grid-column:1/-1;grid-row:2}}
+.cform{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;align-items:end}.cform .wide{grid-column:1/-1}.cform>div{display:grid;gap:6px}
+.tblw{overflow-x:auto;border:1px solid var(--ln);border-radius:12px}
+.ctbl{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}.ctbl th,.ctbl td{padding:10px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:top}.ctbl thead th{color:var(--mu);font-weight:500;font-size:13px}
+.ctbl td{font-variant-numeric:tabular-nums}.warnc{color:var(--warn)}.tagm{font-size:11px;border:1px solid var(--lime);color:var(--lime);border-radius:10px;padding:1px 7px;margin-inline-start:4px}
+.src{font-size:14px;color:var(--mu)}.src summary{cursor:pointer;color:var(--ink)}.src li{margin:4px 0}
+.steps{display:grid;gap:10px;padding-inline-start:20px}.steps pre{white-space:pre-wrap;word-break:break-word;background:var(--pan);border:1px solid var(--ln);border-radius:8px;padding:10px;font-size:13px}
+.cmpw .nav a[aria-current=page]{background:var(--lime);color:#1a0f1f;border-color:var(--lime);font-weight:600}
+.how{border:1px solid var(--pur);border-radius:12px;padding:16px;background:var(--sel);margin:12px 0}.how h3{margin:0 0 8px;font:600 18px "Inter Tight",Inter,sans-serif}.how ol{margin:0;padding-inline-start:20px;display:grid;gap:8px}.how li{line-height:1.5}
+</style>
 <header class="top">
   <div class="logo"><svg viewBox="0 0 120 120" width="34" height="34" aria-hidden="true" style="flex:none"><path d="M4 46h28M12 58h22M20 70h16" stroke="#b794ff" stroke-width="6" stroke-linecap="round" fill="none"></path><rect x="36" y="90" width="80" height="6" rx="3" fill="#b794ff"></rect><path d="M42 82V54C42 44 50 38 60 38H78C98 38 114 56 114 74V82Z" fill="#1a0f1f" stroke="#b794ff" stroke-width="5" stroke-linejoin="round"></path><g stroke="#c6f36b" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M54 52L74 47M54 52L74 60M54 52L74 73M54 70L74 47M54 70L74 60M54 70L74 73M74 47L98 64M74 60L98 64M74 73L98 64"></path></g><circle cx="54" cy="52" r="4.5" fill="#b794ff"></circle><circle cx="54" cy="70" r="4.5" fill="#b794ff"></circle><circle cx="74" cy="47" r="4.5" fill="#b794ff"></circle><circle cx="74" cy="60" r="4.5" fill="#b794ff"></circle><circle cx="74" cy="73" r="4.5" fill="#b794ff"></circle><circle cx="98" cy="64" r="5.5" fill="#b794ff"></circle></svg><span>Bullet-Train</span></div>
-  <nav class="tabs scroll" aria-label="Views"><a href="#build">Build</a><a href="#explore">Explore</a><a href="#models">Models</a><a href="#training">Training</a><a href="#finetuning">Fine-tuning</a><a href="#papers">Papers &amp; authors</a><a href="#research">Research</a><a href="#rag">RAG</a><a href="#live">Live training</a></nav>
+  <nav class="tabs scroll" aria-label="Views"><a href="#build">Build</a><a href="#explore">Explore</a><a href="#models">Models</a><a href="#training">Training</a><a href="#finetuning">Fine-tuning</a><a href="#compare">Compare</a><a href="#papers">Papers &amp; authors</a><a href="#research">Research</a><a href="#rag">RAG</a><a href="#live">Live training</a></nav>
   <button class="btn fill" id="newB" type="button">New build</button>
 </header>
 <details class="conn" id="connBox"><summary><span class="dot" id="connDot"></span><b id="connLabel">Backend not connected</b> · live search, AI chat and training streams use your Bullet-Train API</summary>
@@ -305,6 +323,7 @@ pre{background:#120a16;border:1px solid var(--ln);border-radius:8px;padding:12px
 </style>
 <main data-view="training" class="exw" hidden><nav class="tree" id="trainingTree" aria-label="Training method groups"></nav><section class="exm" id="trainingMain"></section></main>
 <main data-view="finetuning" class="exw" hidden><nav class="tree" id="finetuningTree" aria-label="Fine-tuning method groups"></nav><section class="exm" id="finetuningMain"></section></main>
+<main data-view="compare" hidden><section class="cmpw" id="cmpMain"></section></main>
 <main data-view="models" class="exw" hidden><nav class="tree" id="mTree" aria-label="Model families"></nav><section class="exm" id="mMain"></section></main>
 <main class="vw" data-view="papers" hidden>
   <div><h1 style="font-size:clamp(28px,3.4vw,38px)">Papers and authors</h1><p class="hint" style="font-size:15px;margin-top:6px">Search the index by title, author, method or model. Lead authors are listed; full author lists are on arXiv.</p></div>
@@ -655,14 +674,15 @@ function render(){
 }
 
 // ---------- Views, backend, Claude ----------
-const VIEWS=['build','explore','models','training','finetuning','papers','research','rag','live'];let view='build';
-function route(){const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;else if(/^explore-[a-z0-9-]+$/.test(h))view='explore';else if(/^models-[a-z0-9-]+$/.test(h))view='models';else if(/^training-[a-z0-9-]+$/.test(h))view='training';else if(/^finetuning-[a-z0-9-]+$/.test(h))view='finetuning';else if(!h)view='build';else return;
+const VIEWS=['build','explore','models','training','finetuning','compare','papers','research','rag','live'];let view='build';
+function route(){const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;else if(/^explore-[a-z0-9-]+$/.test(h))view='explore';else if(/^models-[a-z0-9-]+$/.test(h))view='models';else if(/^training-[a-z0-9-]+$/.test(h))view='training';else if(/^finetuning-[a-z0-9-]+$/.test(h))view='finetuning';else if(/^compare-[a-z]+$/.test(h))view='compare';else if(!h)view='build';else return;
   document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==view);
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
   if(view==='research'&&!$('rqOut').children.length)runSearch();
   if(view==='rag'&&!$('ragOut').children.length)loadNews();
   if(view==='explore'){exRender(h||'explore');window.scrollTo(0,0)}
   if(view==='models'){mRender(h||'models');window.scrollTo(0,0)}
+  if(view==='compare'){cmpRender(h||'compare');window.scrollTo(0,0)}
   if(view==='training'||view==='finetuning'){cRender(CATS.find(c=>c.key===view),h||view);window.scrollTo(0,0)}
   if(view==='papers')papersRender();}
 window.addEventListener('hashchange',route);
@@ -1173,17 +1193,51 @@ Object.assign(PP,{
 '2502.19645':['Fine-Tuning Vision-Language-Action Models: Optimizing Speed and Success (OpenVLA-OFT)',2025,['Moo Jin Kim','Chelsea Finn','Percy Liang']],
 '1910.01108':['DistilBERT, a Distilled Version of BERT: Smaller, Faster, Cheaper and Lighter',2019,['Victor Sanh','Lysandre Debut','Julien Chaumond','Thomas Wolf']]});
 
+Object.assign(PP,{
+'2107.09645':['Mastering Visual Continuous Control: Improved Data-Augmented Reinforcement Learning (DrQ-v2)',2021,['Denis Yarats','Rob Fergus','Alessandro Lazaric','Lerrel Pinto']],
+'2004.13649':['Image Augmentation Is All You Need: Regularizing Deep Reinforcement Learning from Pixels (DrQ)',2020,['Ilya Kostrikov','Denis Yarats','Rob Fergus']],
+'2004.14990':['Reinforcement Learning with Augmented Data (RAD)',2020,['Michael Laskin','Kimin Lee','Pieter Abbeel','Aravind Srinivas']],
+'2004.04136':['CURL: Contrastive Unsupervised Representations for Reinforcement Learning',2020,['Aravind Srinivas','Michael Laskin','Pieter Abbeel']],
+'1910.01741':['Improving Sample Efficiency in Model-Free Reinforcement Learning from Images (SAC-AE)',2019,['Denis Yarats','Amy Zhang','Rob Fergus']],
+'2007.05929':['Data-Efficient Reinforcement Learning with Self-Predictive Representations (SPR)',2020,['Max Schwarzer','Ankesh Anand','Aaron Courville','Philip Bachman']],
+'1509.02971':['Continuous Control with Deep Reinforcement Learning (DDPG)',2015,['Timothy P. Lillicrap','David Silver']],
+'2501.16142':['Towards General-Purpose Model-Free Reinforcement Learning (MR.Q)',2025,['Scott Fujimoto',"Pierluca D'Oro",'Amy Zhang','Yuandong Tian','Michael Rabbat']],
+'2410.09754':['SimBa: Simplicity Bias for Scaling Up Parameters in Deep Reinforcement Learning',2024,['Hojoon Lee','Dongyoon Hwang','Peter Stone','Takuma Seno']],
+'2612.11022':['State-Assisted Guidance for Efficient Visual Reinforcement Learning (SAGE)',2026,['Xiaosong Jing','Zeyu Wang','Xin Li','Jiamu Liu']],
+'2203.12601':['R3M: A Universal Visual Representation for Robot Manipulation',2022,['Suraj Nair','Chelsea Finn']],
+'2203.06173':['Masked Visual Pre-training for Motor Control (MVP)',2022,['Tete Xiao','Jitendra Malik']],
+'2303.18240':['Where are we in the search for an Artificial Visual Cortex for Embodied Intelligence? (VC-1)',2023,['Arjun Majumdar','Franziska Meier']],
+'1811.04551':['Learning Latent Dynamics for Planning from Pixels (PlaNet)',2018,['Danijar Hafner','James Davidson']],
+'1912.01603':['Dream to Control: Learning Behaviors by Latent Imagination (Dreamer)',2019,['Danijar Hafner','Timothy Lillicrap','Jimmy Ba','Mohammad Norouzi']],
+'2010.02193':['Mastering Atari with Discrete World Models (DreamerV2)',2020,['Danijar Hafner','Timothy Lillicrap','Mohammad Norouzi','Jimmy Ba']],
+'2203.04955':['Temporal Difference Learning for Model Predictive Control (TD-MPC)',2022,['Nicklas Hansen','Xiaolong Wang','Hao Su']],
+'2310.16828':['TD-MPC2: Scalable, Robust World Models for Continuous Control',2023,['Nicklas Hansen','Hao Su','Xiaolong Wang']],
+'2405.12399':['Diffusion for World Modeling: Visual Details Matter in Atari (DIAMOND)',2024,['Eloi Alonso','Adam Jelley','Vincent Micheli','François Fleuret']],
+'2509.24527':['Training Agents Inside of Scalable World Models (Dreamer 4)',2025,['Danijar Hafner','Wilson Yan','Timothy Lillicrap']],
+'2506.09985':['V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning',2025,['Mido Assran','Adrien Bardes','Nicolas Ballas']],
+'2511.08544':['LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics',2025,['Randall Balestriero','Yann LeCun']],
+'2502.16982':['Muon is Scalable for LLM Training',2025,['Jingyuan Liu','Jianlin Su','Zhilin Yang']],
+'2611.02688':['Accelerating LLM Pretraining with Zeroth-Order Curvature on Idle Serving Compute (ZO-Curv)',2026,['Mingchuan Ma']]});
 const CATS=[
  {key:'training',label:'Training',prefix:'Training',intro:'How to train a model from scratch or pretrain a backbone: the optimizer, the schedule, normalization, regularization, memory tricks and scale. These apply whatever the architecture (CNN, ConvMixer, Transformer).',
   title:'Training methods',groups:[
-  {id:'optimizers',name:'Optimizers',blurb:'How weights move each step. AdamW is the default for transformers; SGD with momentum is still strong for CNNs.',models:[M('Adam','Toronto, OpenAI',['1412.6980']),M('AdamW (decoupled weight decay)','Freiburg',['1711.05101']),M('LAMB (large batches)','Google',['1904.00962']),M('Lion','Google',['2302.06675'])]},
+  {id:'optimizers',name:'Optimizers',blurb:'How weights move each step. AdamW is the default for transformers; SGD with momentum is still strong for CNNs.',models:[M('Adam','Toronto, OpenAI',['1412.6980']),M('AdamW (decoupled weight decay)','Freiburg',['1711.05101']),M('LAMB (large batches)','Google',['1904.00962']),M('Lion','Google',['2302.06675']),M('Muon (orthogonalized momentum)','Moonshot AI, UCLA',['2502.16982'],{repo:'MoonshotAI/Moonlight'}),M('ZO-Curv (Nov 2026 preprint)','',['2611.02688'])]},
   {id:'schedules',name:'Learning-rate schedules and warmup',blurb:'Warmup, cosine decay and restarts, and how to scale the learning rate with batch size.',models:[M('Cosine with warm restarts (SGDR)','Freiburg',['1608.03983']),M('Linear scaling and warmup','Meta',['1706.02677']),M('One-cycle policy','US Naval Research Lab',['1803.09820'])]},
   {id:'normalization',name:'Normalization and initialization',blurb:'Keep activations and gradients well scaled so deep networks train at all.',models:[M('Batch normalization','Google',['1502.03167']),M('Layer normalization','Toronto',['1607.06450']),M('He initialization','Microsoft Research',['1502.01852']),M('Dropout','Toronto',['1207.0580'])]},
   {id:'regularization',name:'Regularization and augmentation',blurb:'Make a model generalize instead of memorizing: soft labels, mixed images and automatic augmentation.',models:[M('Label smoothing','Google',['1512.00567']),M('Mixup','MIT, Meta',['1710.09412']),M('CutMix','NAVER Clova',['1905.04899']),M('RandAugment','Google',['1909.13719'])]},
   {id:'memory',name:'Memory and speed',blurb:'Fit a bigger model or batch on the same GPU, and train faster.',models:[M('Mixed precision','NVIDIA, Baidu',['1710.03740']),M('Gradient checkpointing','University of Washington',['1604.06174']),M('FlashAttention','Stanford',['2205.14135']),M('GaLore (low-rank gradients)','Caltech, Meta',['2403.03507'])]},
   {id:'distributed',name:'Distributed training',blurb:'Split data, layers or optimizer state across many GPUs.',models:[M('ZeRO / DeepSpeed','Microsoft',['1910.02054'],{repo:'microsoft/DeepSpeed'}),M('Megatron-LM (tensor parallel)','NVIDIA',['1909.08053']),M('GPipe (pipeline parallel)','Google',['1811.06965'])]},
   {id:'scaling',name:'Compute budgets and scaling',blurb:'How to split a compute budget between model size and data.',models:[M('Kaplan scaling laws','OpenAI',['2001.08361']),M('Chinchilla','DeepMind',['2203.15556'])]},
-  {id:'pretraining',name:'Self-supervised pretraining',blurb:'Learn from unlabeled data first; the pretrained weights are what fine-tuning later adapts.',models:[M('SimCLR (contrastive)','Google',['2002.05709']),M('MAE (masked images)','Meta',['2111.06377']),M('DINOv2','Meta',['2304.07193']),M('BERT (masked language)','Google',['1810.04805'])]}]},
+  {id:'pretraining',name:'Self-supervised pretraining',blurb:'Learn from unlabeled data first; the pretrained weights are what fine-tuning later adapts.',models:[M('SimCLR (contrastive)','Google',['2002.05709']),M('MAE (masked images)','Meta',['2111.06377']),M('DINOv2','Meta',['2304.07193']),M('BERT (masked language)','Google',['1810.04805']),M('LeJEPA','Brown, NYU, Meta',['2511.08544'])]},
+  {id:'pixels',name:'Reinforcement learning from pixels',blurb:'Learn control policies straight from camera images. The key trick is image augmentation in the RL loss (DrQ, RAD), which makes model-free agents sample-efficient from pixels.',how:1,models:[
+    M('DrQ-v2','Meta AI, NYU',['2107.09645'],{repo:'facebookresearch/drqv2'}),M('DrQ (random-shift augmentation)','NYU, Meta AI',['2004.13649']),M('RAD','Berkeley',['2004.14990']),M('CURL (contrastive)','Berkeley',['2004.04136']),
+    M('SAC-AE (autoencoder)','NYU, Meta AI',['1910.01741']),M('SPR (self-predictive)','Mila',['2007.05929']),M('DDPG (DrQ-v2’s base learner)','DeepMind',['1509.02971']),M('MR.Q (one recipe for many benchmarks)','Meta',['2501.16142'],{repo:'facebookresearch/MRQ'}),
+    M('SimBa (scalable RL networks)','Sony AI, KAIST',['2410.09754'],{repo:'SonyResearch/simba'}),M('SAGE (Dec 2026 preprint)','',['2612.11022'])]},
+  {id:'worldmodels',name:'World models and learning in imagination',blurb:'Learn a model of the environment from pixels, then plan or train the policy inside it. Dreamer and TD-MPC lines, diffusion world models, and video-pretrained models for robot planning.',models:[
+    M('PlaNet','Google',['1811.04551']),M('Dreamer','Toronto, Google',['1912.01603']),M('DreamerV2','Google',['2010.02193']),M('DreamerV3','DeepMind',['2301.04104'],{repo:'danijar/dreamerv3'}),M('Dreamer 4 (offline, Minecraft)','Google DeepMind',['2509.24527']),
+    M('TD-MPC','UC San Diego',['2203.04955']),M('TD-MPC2','UC San Diego',['2310.16828'],{repo:'nicklashansen/tdmpc2'}),M('DIAMOND (diffusion world model)','Geneva, Edinburgh, Microsoft',['2405.12399'],{repo:'eloialonso/diamond'}),M('V-JEPA 2 (video world model for robots)','Meta',['2506.09985'],{repo:'facebookresearch/vjepa2'})]},
+  {id:'visualreps',name:'Pretrained visual encoders for control',blurb:'Freeze an encoder pretrained on human video or images and train only the policy on top, instead of learning vision from rewards.',models:[
+    M('R3M','Stanford, Meta',['2203.12601']),M('MVP (masked pretraining)','Berkeley',['2203.06173']),M('VC-1','Meta',['2303.18240'])]}]},
  {key:'finetuning',label:'Fine-tuning',prefix:'Fine-tuning',intro:'How to adapt a model that is already pretrained, instead of training an architecture from scratch. Parameter-efficient methods change a small number of weights, or a structured transform of them, and keep most of the pretrained knowledge.',
   title:'Fine-tuning methods',notes:[{date:'2026-12-09',text:'Orthogonal Finetuning (OFT) is a parameter-efficient fine-tuning (PEFT) method used to adapt an already-pretrained model—rather than a base architecture you train from scratch like ConvMixer or a Transformer. While ConvMixer + SE and Vision Transformers define the backbone structure of a neural network, OFT modifies how you update existing weights'}],groups:[
   {id:'orthogonal',name:'Orthogonal fine-tuning (OFT and relatives)',blurb:'Multiply each frozen weight matrix by a learned orthogonal matrix (W→WR) instead of adding to it. Rotating the neurons together keeps the angles between them, so pretrained knowledge is preserved; the methods differ in how they make R cheap.',models:[
@@ -1210,16 +1264,186 @@ for(const c of CATS)for(const g of c.groups)for(const m of g.models)for(const id
   if(!p.fams.includes(c.key))p.fams.push(c.key);for(const a of p.a)if(!(AUTH[a]||(AUTH[a]=[])).includes(id))AUTH[a].push(id);}
 
 const cHash=(c,g)=>'#'+c.key+(g?'-'+g:'');
-function cRender(c,h){const gid=h.slice(c.key.length+1),g=c.groups.find(x=>x.id===gid);
+let cRender=function(c,h){const gid=h.slice(c.key.length+1),g=c.groups.find(x=>x.id===gid);
   $(c.key+'Tree').innerHTML=`<a href="${cHash(c)}"${!g?' aria-current="page"':''}>All ${esc(c.label.toLowerCase())} methods</a>`+c.groups.map(x=>`<a href="${cHash(c,x.id)}" class="ts"${g===x?' aria-current="page"':''}>${esc(x.name)}</a>`).join('');
   const crumb=`<nav class="crumb" aria-label="Breadcrumb"><a href="${cHash(c)}">${esc(c.label)}</a>${g?` › <span>${esc(g.name)}</span>`:''}</nav>`;
   const fam={id:c.key,name:c.label,notes:c.notes||[]};
   const body=g?groupHTML({id:c.key},g).replace(/href="#models-[a-z0-9-]+"/,`href="${cHash(c,g.id)}"`):`<nav class="nav scroll" aria-label="Groups">${c.groups.map(x=>`<a href="${cHash(c,x.id)}">${esc(x.name)}</a>`).join('')}</nav>`+notesHTML(fam)+c.groups.map(x=>groupHTML({id:c.key},x).replace(/href="#models-[a-z0-9-]+"/,`href="${cHash(c,x.id)}"`)).join('');
   $(c.key+'Main').innerHTML=`${crumb}<h1>${esc(g?g.name:c.title)}</h1>${g?'':`<p class="lead">${esc(c.intro)}</p>`}${body}`}
+const HOWDRQ=`<div class="how" id="how-drqv2"><h3>How DrQ-v2 learns from pixels</h3><ol>
+<li><b>See.</b> The agent gets the last 3 camera frames, each 84×84 RGB, stacked into one 9-channel image. Each action is repeated for 2 simulator steps.</li>
+<li><b>Augment.</b> Every image sampled from the replay buffer is padded by 4 pixels and randomly cropped back to 84×84, a random shift of up to 4 pixels. The critic has to give shifted copies the same value, which stops it from overfitting to exact pixel positions. This is the “DrQ” (data-regularized Q) idea.</li>
+<li><b>Encode.</b> Four 3×3 convolutions with 32 filters (the first with stride 2) turn the image into 32×35×35 = 39,200 features. Only the critic’s loss trains the encoder; the actor gets a detached copy.</li>
+<li><b>Judge.</b> A trunk (Linear to 50, LayerNorm, tanh) feeds two Q-networks with 1024-unit layers. The target is a 3-step return using the smaller of two target Q-values, from a slowly updated target network.</li>
+<li><b>Act.</b> The actor is a deterministic DDPG policy (DrQ used SAC). Exploration adds Gaussian noise whose size decays on a schedule.</li>
+<li><b>Repeat.</b> One update per environment step from a replay buffer of up to a million transitions. The authors report solving humanoid locomotion from pixels with model-free RL, with most tasks training in about 8 hours on one GPU, and a 3.5× faster implementation than DrQ.</li></ol>
+<p class="hint">Measured in the Compare tab: the encoder is only 30K parameters, but the trunk’s 39,200-to-50 layer holds about 2M. <a href="#compare-models">Compare DrQ-v2’s encoder with ConvMixer, ViT and ResNet encoders</a>.</p></div>`;
+const cRenderBase=cRender;cRender=function(c,h){cRenderBase(c,h);const gid=h.slice(c.key.length+1);if(c.key==='training'&&(gid==='pixels')){const sec=$(c.key+'Main').querySelector('h1');sec.insertAdjacentHTML('afterend',HOWDRQ)}};
 for(const c of CATS){
   $(c.key+'Main').addEventListener('submit',e=>{const fm=e.target.closest('[data-nf]');if(!fm)return;e.preventDefault();const t=fm.querySelector('textarea').value.trim();if(!t)return;
     (NOTES[c.key]||(NOTES[c.key]=[])).push({date:new Date().toLocaleDateString('en-CA'),text:t.slice(0,4000)});saveNotes();cRender(c,location.hash.slice(1))});
   $(c.key+'Main').addEventListener('click',e=>{const b=e.target.closest('[data-ndel]');if(!b)return;(NOTES[c.key]||[]).splice(+b.dataset.ndel.split(':')[1],1);saveNotes();cRender(c,location.hash.slice(1))});}
+
+// ===================== Compare tab: models side by side, controlled experiments, real measurements =====================
+Object.assign(PP,{
+'1801.04381':['MobileNetV2: Inverted Residuals and Linear Bottlenecks',2018,['Mark Sandler','Andrew Howard']],
+'2310.06825':['Mistral 7B',2023,['Albert Q. Jiang','Alexandre Sablayrolles']],
+'2412.15115':['Qwen2.5 Technical Report',2024,['An Yang']],
+'2205.05198':['Reducing Activation Recomputation in Large Transformer Models',2022,['Vijay Korthikanti','Bryan Catanzaro']]});
+const MV={"resnet50":{"128":[25557032,2.673,27.17,null],"224":[25557032,8.178,82.34,null],"384":[25557032,24.026,241.17,null]},"seresnet50":{"128":[28088024,2.678,34.16,null],"224":[28088024,8.183,103.51,null],"384":[28088024,24.031,303.16,null]},"convmixer_768_32":{"128":[21110248,13.086,123.41,324],"224":[21110248,41.354,388.34,1024],"384":[21110248,117.758,1104.5,2916]},"convmixer_1536_20":{"128":[51625960,32.338,232.77,324],"224":[51625960,102.198,733.54,1024]},"convnext_tiny":{"128":[28589128,2.911,34.0,null],"224":[28589128,8.911,104.1,null],"384":[28589128,26.185,305.92,null]},"swin_tiny":{"128":[28282594,4.085,43.71,1024],"224":[28288354,8.981,102.21,3136],"384":[28288354,28.599,315.79,9216]},"deit_small":{"128":[21999976,2.877,18.69,65],"224":[22050664,9.198,56.65,197],"384":[22196584,30.981,165.93,577]},"deit_base":{"128":[86466280,11.274,37.18,65],"224":[86567656,35.128,112.69,197],"384":[86859496,110.969,330.06,577]},"efficientnet_b0":{"128":[5288548,0.255,27.84,null],"224":[5288548,0.772,84.43,null],"384":[5288548,2.26,247.34,null]},"mobilenetv2":{"128":[3504872,0.198,24.62,null],"224":[3504872,0.602,74.85,null],"384":[3504872,1.763,219.43,null]}};
+const MP={"drqv2":[1990518,0.0885,0.95,null,39200,30368],"resnet18":[11221078,0.6585,3.37,null,512,11195328],"vit_tiny_p12":[5607318,0.5783,7.364,50,192,5597568],"convmixer_256_8":[763542,0.2124,7.341,144,256,750592]};
+
+// Vision: measured with tools/measure_arch.py (CPU, per image). Reported top-1 is ImageNet-1k from each model's paper or reference weights; recipes differ.
+const CV={resnet50:{n:'ResNet-50',f:'CNN',p:'1512.03385',top1:76.1,src:'torchvision reference recipe'},seresnet50:{n:'SE-ResNet-50',f:'CNN + squeeze-and-excitation',p:'1709.01507',top1:77.6,src:'SENet paper'},
+ convmixer_768_32:{n:'ConvMixer-768/32',f:'ConvMixer',p:'2201.09792',top1:80.2,src:'ConvMixer paper'},convmixer_1536_20:{n:'ConvMixer-1536/20',f:'ConvMixer',p:'2201.09792',top1:81.4,src:'ConvMixer paper'},
+ convnext_tiny:{n:'ConvNeXt-T',f:'Modern CNN',p:'2201.03545',top1:82.1,src:'ConvNeXt paper'},swin_tiny:{n:'Swin-T',f:'Vision transformer (windowed)',p:'2103.14030',top1:81.3,src:'Swin paper'},
+ deit_small:{n:'DeiT-S (ViT-S/16)',f:'Vision transformer',p:'2012.12877',top1:79.8,src:'DeiT paper'},deit_base:{n:'DeiT-B (ViT-B/16)',f:'Vision transformer',p:'2012.12877',top1:81.8,src:'DeiT paper'},
+ efficientnet_b0:{n:'EfficientNet-B0',f:'Mobile CNN',p:'1905.11946',top1:77.1,src:'EfficientNet paper'},mobilenetv2:{n:'MobileNetV2',f:'Mobile CNN',p:'1801.04381',top1:72.0,src:'MobileNetV2 paper'}};
+// Language models: parameters computed from each model's published config (q/k/v biases left out). DeepSeek-V3 uses its reported totals.
+const CL={qwen25_05b:{n:'Qwen2.5-0.5B',p:'2412.15115',h:896,ff:4864,L:24,H:14,kv:2,V:151936,tied:1},llama32_1b:{n:'Llama 3.2 1B',p:'2407.21783',h:2048,ff:8192,L:16,H:32,kv:8,V:128256,tied:1},
+ mistral_7b:{n:'Mistral 7B',p:'2310.06825',h:4096,ff:14336,L:32,H:32,kv:8,V:32000},qwen25_7b:{n:'Qwen2.5-7B',p:'2412.15115',h:3584,ff:18944,L:28,H:28,kv:4,V:152064},
+ llama31_8b:{n:'Llama 3.1 8B',p:'2407.21783',h:4096,ff:14336,L:32,H:32,kv:8,V:128256},mixtral:{n:'Mixtral 8x7B (MoE)',p:'2401.04088',h:4096,ff:14336,L:32,H:32,kv:8,V:32000,E:8,K:2},
+ llama31_70b:{n:'Llama 3.1 70B',p:'2407.21783',h:8192,ff:28672,L:80,H:64,kv:8,V:128256},mamba28:{n:'Mamba 2.8B (state space)',p:'2312.00752',h:2560,L:64,V:50280,tied:1,ssm:{N:16,x:2,c:4}},
+ dsv3:{n:'DeepSeek-V3 (MoE, MLA)',p:'2412.19437',rep:{tot:671e9,act:37e9,kvel:(512+64)*61,L:61,h:7168,V:129280}}};
+// Pixel-control encoders, 84x84, 3 stacked frames, each followed by DrQ-v2's trunk (Linear to 50, LayerNorm, tanh)
+const CPX={drqv2:{n:'DrQ-v2 conv encoder',p:'2107.09645'},convmixer_256_8:{n:'Small ConvMixer (256/8)',p:'2201.09792'},vit_tiny_p12:{n:'ViT-Tiny, 12px patches',p:'2010.11929'},resnet18:{n:'ResNet-18 encoder',p:'1512.03385'}};
+const CDOMS=[['vision','Image classification'],['llm','Language models'],['pix','Control from pixels']];
+
+function llm(k){const c=CL[k];if(c.rep)return{tot:c.rep.tot,act:c.rep.act,kvB:c.rep.kvel*2,L:c.rep.L,h:c.rep.h,V:c.rep.V,mats:[],rep:1};
+ const emb=c.V*c.h*(c.tied?1:2);
+ if(c.ssm){const di=c.h*c.ssm.x,r=Math.ceil(c.h/16),lay=c.h*2*di+di*c.ssm.c+di+di*(r+2*c.ssm.N)+r*di+di+di*c.ssm.N+di+di*c.h+c.h;
+  return{tot:emb+lay*c.L,act:emb+lay*c.L,kvB:0,stateB:c.L*di*(c.ssm.N+c.ssm.c)*2,L:c.L,h:c.h,V:c.V,mats:[[c.h,2*di],[di,c.h]],ssm:1}}
+ const hd=c.h/c.H,att=c.h*c.h*2+2*c.h*c.kv*hd,mlp=3*c.h*c.ff,E=c.E||1,K=c.K||1;
+ return{tot:emb+c.L*(att+mlp*E+(c.E?c.h*E:0)),act:emb+c.L*(att+mlp*K),kvB:2*c.L*c.kv*hd*2,L:c.L,h:c.h,V:c.V,
+  mats:[[c.h,c.h],[c.h,c.kv*hd],[c.h,c.kv*hd],[c.h,c.h],...Array(E).fill([[c.h,c.ff],[c.h,c.ff],[c.ff,c.h]]).flat()]}}
+const fmtN=n=>n>=1e9?(n/1e9).toFixed(n>=1e10?0:2)+'B':n>=1e6?(n/1e6).toFixed(n>=1e8?0:1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':String(Math.round(n));
+const fmtB=b=>b>=2**40?(b/2**40).toFixed(1)+' TB':b>=2**30?(b/2**30).toFixed(b>=2**34?0:1)+' GB':b>=2**20?(b/2**20).toFixed(0)+' MB':(b/1024).toFixed(0)+' KB';
+const fmtF=f=>f>=1e18?(f/1e18).toFixed(1)+' EFLOP':f>=1e15?(f/1e15).toFixed(1)+' PFLOP':f>=1e12?(f/1e12).toFixed(1)+' TFLOP':(f/1e9).toFixed(2)+' GFLOP';
+const fmtH=h=>h<1?Math.round(h*60)+' min':h<48?h.toFixed(1)+' h':(h/24).toFixed(1)+' days';
+
+let CS={sub:'models',dom:'vision',pick:{vision:['resnet50','seresnet50','convmixer_768_32','deit_small','convnext_tiny'],llm:['llama32_1b','llama31_8b','mixtral','mamba28'],pix:['drqv2','convmixer_256_8','vit_tiny_p12','resnet18']},
+ res:224,ctx:32768,gpu:'rtx4070',mfu:35,prec:'bf16',ckpt:false,
+ v:{n:50000,ep:30,b:64,w:8},l:{n:20000,seq:2048,ep:3,b:4,meth:'lora',r:16},x:{frames:1000000,rep:2,b:256,cap:1000000,A:6}};
+try{const s=JSON.parse(localStorage.getItem('bt-compare')||'null');if(s&&typeof s==='object'){for(const k of['sub','dom','prec'])if(typeof s[k]==='string')CS[k]=s[k];for(const k of['res','ctx','mfu'])if(Number.isFinite(s[k]))CS[k]=s[k];if(GPUS[s.gpu])CS.gpu=s.gpu;CS.ckpt=!!s.ckpt;
+ for(const d of['vision','llm','pix'])if(Array.isArray(s.pick?.[d]))CS.pick[d]=s.pick[d].filter(k=>({vision:CV,llm:CL,pix:CPX})[d][k]).slice(0,8);
+ for(const g of['v','l','x'])if(s[g]&&typeof s[g]==='object')for(const k in CS[g])if(typeof s[g][k]===typeof CS[g][k])CS[g][k]=s[g][k]}}catch(e){}
+let MEAS=[];try{const m=JSON.parse(localStorage.getItem('bt-measured')||'[]');if(Array.isArray(m))MEAS=m.filter(r=>r&&typeof r==='object').slice(0,200)}catch(e){}
+const csSave=()=>{try{localStorage.setItem('bt-compare',JSON.stringify(CS))}catch(e){}};
+const CATALOG=d=>({vision:CV,llm:CL,pix:CPX})[d];
+
+function visRow(k,r){let m=MV[k][r],scaled=false;if(!m){const b=MV[k][224],f=(Math.floor(r/7)/32)**2;m=[b[0],b[1]*f,b[2]*f,Math.floor(r/7)**2];scaled=true}return{params:m[0],gf:m[1],act:m[2],tok:m[3],scaled}}
+
+function bars(title,unit,rows,opt={}){const vals=rows.map(r=>r[1]).filter(v=>Number.isFinite(v)&&v>0),mx=Math.max(...vals,1e-12),best=opt.higher?Math.max(...vals):Math.min(...vals);
+ return `<div class="bars"><h4>${esc(title)}${unit?` <span>${esc(unit)}</span>`:''}</h4>${rows.map(([n,v,l,note])=>`<div class="br"><span class="bn">${esc(n)}</span><span class="bt"><i style="width:${Number.isFinite(v)&&v>0?Math.max(2,(opt.log?Math.log10(v+1)/Math.log10(mx+1):v/mx)*100):0}%"${v===best&&rows.length>1?' class="best"':''}></i></span><span class="bv">${esc(l)}${v===best&&rows.length>1?` <em>${opt.higher?'highest':'lowest'}</em>`:''}${note?` <small>${esc(note)}</small>`:''}</span></div>`).join('')}${opt.foot?`<p class="hint">${opt.foot}</p>`:''}</div>`}
+function pickHTML(d){const cat=CATALOG(d);return `<fieldset><legend>Models to compare (up to 8)</legend><div class="chips">${Object.entries(cat).map(([k,c])=>`<button type="button" class="chip" data-cpick="${k}" aria-pressed="${CS.pick[d].includes(k)}">${esc(c.n)}</button>`).join('')}</div></fieldset>`}
+function gpuSel(id){return `<div><label for="${id}">GPU</label><select id="${id}" data-cs="gpu">${Object.entries(GPUS).map(([k,g])=>`<option value="${k}"${CS.gpu===k?' selected':''}>${esc(g.n)} · ${g.mem} GB · ${g.tf} TFLOPS</option>`).join('')}</select></div>`}
+const numIn=(g,k,label,min,max,step)=>`<div><label for="ci-${g}-${k}">${esc(label)}</label><input id="ci-${g}-${k}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step||1}" value="${CS[g][k]}" data-cn="${g}.${k}"></div>`;
+const segIn=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button type="button" data-cseg="${key}" data-v="${v}" aria-pressed="${String(key.includes('.')?CS[key.split('.')[0]][key.split('.')[1]]:CS[key])===String(v)}">${esc(l)}</button>`).join('')}</div>`;
+const paperLink=p=>PP[p]?`<a href="${ax(p)}" target="_blank" rel="noopener">${esc(PP[p][0].split(':')[0])} (${PP[p][1]})</a>`:'';
+
+function cmpModels(){const d=CS.dom,ks=CS.pick[d];let out=`<div class="seg" role="group" aria-label="Problem area">${CDOMS.map(([k,l])=>`<button type="button" data-cdom="${k}" aria-pressed="${d===k}">${l}</button>`).join('')}</div>${pickHTML(d)}`;
+ if(!ks.length)return out+'<p class="hint">Pick at least one model.</p>';
+ if(d==='vision'){const R=ks.map(k=>[CV[k].n,visRow(k,CS.res),k]);
+  out+=`<fieldset><legend>Image size</legend>${segIn('res',[[128,'128 px'],[224,'224 px'],[384,'384 px']])}</fieldset>`+
+  bars('Parameters','',R.map(([n,m])=>[n,m.params,fmtN(m.params)]))+
+  bars('Compute per image (forward)','GFLOPs',R.map(([n,m])=>[n,m.gf,m.gf.toFixed(1),m.scaled?'scaled from 224 px':'']),{foot:'Counted as 2 FLOPs per multiply-add. Papers often quote multiply-adds as "FLOPs", which is half these numbers (ResNet-50: 4.1 vs 8.2).'})+
+  bars('Activation memory saved for backprop, per image','MB, fp32',R.map(([n,m])=>[n,m.act,m.act.toFixed(0)]),{foot:'Halve for bf16 mixed precision. Multiply by batch size for the training footprint.'})+
+  bars('Tokens or positions per image','',R.map(([n,m])=>[n,m.tok||0,m.tok?String(m.tok):'n/a (feature maps shrink by stage)']))+
+  bars('Reported ImageNet-1k top-1','%',R.map(([n,,k])=>[n,CV[k].top1,CV[k].top1.toFixed(1)+'%']),{higher:1,foot:'From each paper or reference weights. Training recipes and epochs differ, so this is not a controlled comparison; use the Controlled experiment tool and your own runs for that.'})+
+  bars('Top-1 per forward GFLOP at this size','',R.map(([n,m,k])=>[n,CV[k].top1/m.gf,(CV[k].top1/m.gf).toFixed(1)]),{higher:1})+
+  `<details class="src"><summary>Sources and method</summary><ul>${ks.map(k=>`<li>${esc(CV[k].n)}: ${paperLink(CV[k].p)}; top-1 from ${esc(CV[k].src)}</li>`).join('')}<li>Parameters, FLOPs and activation memory measured with <code>tools/measure_arch.py</code> (PyTorch FlopCounterMode and saved-tensor hooks, timm models, batch 1, CPU).</li></ul></details>`}
+ if(d==='llm'){const R=ks.map(k=>[CL[k].n,llm(k),k]),C=CS.ctx;
+  out+=`<fieldset><legend>Context length for the memory rows</legend>${segIn('ctx',[[4096,'4K'],[32768,'32K'],[131072,'128K']])}</fieldset>`+
+  bars('Total parameters','',R.map(([n,m])=>[n,m.tot,fmtN(m.tot)]),{log:1})+
+  bars('Active parameters per token','',R.map(([n,m])=>[n,m.act,fmtN(m.act),m.act<m.tot?'mixture of experts':'']),{log:1})+
+  bars('Compute per generated token','GFLOPs',R.map(([n,m])=>{const f=2*m.act+(m.ssm?0:4*m.L*m.h*C);return[n,f/1e9,(f/1e9).toFixed(1)]}),{log:1,foot:'2 × active parameters, plus attention over the context for transformers.'})+
+  bars('Weights in memory, bf16','',R.map(([n,m])=>[n,m.tot*2,fmtB(m.tot*2)]),{log:1,foot:'4-bit quantization is about a quarter of this. MoE models must hold every expert even though few run per token.'})+
+  bars(`Cache per sequence at ${C/1024}K tokens`,'bf16',R.map(([n,m])=>{const b=m.ssm?m.stateB:m.kvB*C;return[n,b,fmtB(b),m.ssm?'fixed-size state, any length':m.rep?'compressed (MLA)':'KV cache']}),{log:1,foot:'KV cache per token = 2 × layers × KV heads × head size × 2 bytes. Grouped-query attention keeps it small; Mamba keeps a fixed-size state instead.'})+
+  `<details class="src"><summary>Sources and method</summary><ul>${ks.map(k=>`<li>${esc(CL[k].n)}: ${paperLink(CL[k].p)}${CL[k].rep?' (reported totals)':' (parameters computed from the published config)'}</li>`).join('')}</ul></details>`}
+ if(d==='pix'){const R=ks.map(k=>[CPX[k].n,MP[k],k]);
+  out+=`<p class="hint">Same problem for every model: 84×84 camera images, 3 stacked frames (9 channels), the setup DrQ-v2 uses on the DeepMind Control Suite. Each encoder feeds DrQ-v2's trunk (Linear to 50, LayerNorm, tanh). <a href="#training-pixels">How DrQ-v2 learns from pixels</a></p>`+
+  bars('Parameters (encoder + trunk)','',R.map(([n,m])=>[n,m[0],fmtN(m[0]),`encoder ${fmtN(m[5])}`]),{foot:'DrQ-v2’s encoder is only 30K parameters; its trunk’s Linear layer from 39,200 features to 50 holds almost all of the 2M.'})+
+  bars('Compute per observation (forward)','GFLOPs',R.map(([n,m])=>[n,m[1],m[1].toFixed(3)]))+
+  bars('Activation memory per observation','MB, fp32',R.map(([n,m])=>[n,m[2],m[2].toFixed(2)]))+
+  bars('Feature size handed to the trunk','',R.map(([n,m])=>[n,m[4],fmtN(m[4])]))}
+ return out}
+
+function vision(k){const m=visRow(k,CS.res),v=CS.v,g=GPUS[CS.gpu],bp=CS.prec==='bf16'?.5:1,ck=CS.ckpt?.35:1,mfu=CS.mfu/100;
+ const wB=m.params*16,actB=v.b*m.act*2**20*bp*ck,mem=wB+actB+2**30,fl=3*m.gf*1e9*v.n*v.ep*(CS.ckpt?4/3:1),gh=fl/(g.tf*1e12*mfu)/3600;
+ return{params:m.params,train:m.params,tokS:m.tok,tokT:m.tok?m.tok*v.n*v.ep:null,fl,gh,mem,over:mem-m.params*(bp<1?2:4),ram:v.w*2*v.b*3*CS.res*CS.res*4+m.params*4+2*2**30,fit:mem<=g.mem*2**30*.95,scaled:m.scaled,parts:[['Weights, gradients and Adam state (16 bytes per parameter)',wB],['Saved activations',actB],['CUDA context and allocator',2**30]]}}
+function lm(k){const m=llm(k),l=CS.l,g=GPUS[CS.gpu],mfu=CS.mfu/100,T=l.n*l.seq*l.ep;let tr=m.tot,frozen=0;
+ if(l.meth!=='full'){tr=m.L*m.mats.reduce((s,[a,b])=>s+(l.meth==='oft'?b*(l.r-1)/2:l.r*(a+b)),0);frozen=m.tot;if(m.rep)tr=m.L*l.r*m.h*24}
+ const wB=l.meth==='full'?m.tot*16:frozen*(l.meth==='qlora'?.516:2)+tr*16,s=l.seq,b=l.b,h=m.h;
+ const actB=CS.ckpt?(2*s*b*h*m.L+34*s*b*h):34*s*b*h*m.L,logB=s*b*m.V*4,mem=wB+actB+logB+2**30;
+ const per=(l.meth==='full'?6:4)+(CS.ckpt?2:0),fl=per*m.act*T+(m.ssm?0:6*m.L*h*s*T),gh=fl/(g.tf*1e12*mfu)/3600;
+ return{params:m.tot,train:tr,tokS:s,tokT:T,fl,gh,mem,over:mem-(l.meth==='qlora'?m.tot*.516:m.tot*2),ram:Math.min(m.tot*2,10*2**30)+l.n*l.seq*4+2*2**30,fit:mem<=g.mem*2**30*.95,approx:m.ssm||m.rep,
+  parts:[[l.meth==='full'?'Weights, gradients and Adam state (16 bytes per parameter)':`Frozen weights (${l.meth==='qlora'?'4-bit NF4':'bf16'}) + trainable ${l.meth==='oft'?'OFT':'LoRA'} weights with Adam`,wB],['Saved activations',actB],['Logits (fp32)',logB],['CUDA context and allocator',2**30]]}}
+function pixel(k){const m=MP[k],x=CS.x,g=GPUS[CS.gpu],mfu=CS.mfu/100,U=x.frames/x.rep,A=x.A,H=1024;
+ const qMac=(50+A)*H+H*H+H,piMac=50*H+H*H+H*A,mlpF=2*(2*qMac*4+piMac*4),fl=U*x.b*(4*m[1]*1e9+mlpF),gh=fl/(g.tf*1e12*mfu)/3600;
+ const P=m[0]+2*qMac+piMac+m[0]-m[5],wB=P*16+(m[0]-m[5]+2*qMac)*4,actB=x.b*m[2]*2**20,mem=wB+actB+2**30,frame=3*84*84;
+ return{params:P,train:P,tokS:m[3],tokT:m[3]?m[3]*U*x.b*2:null,fl,gh,mem,over:mem-P*4,ram:Math.min(x.cap,U)*frame+2*2**30,fit:mem<=g.mem*2**30*.95,io:U*x.b*2*9*84*84,
+  parts:[['Encoder, critic, actor with Adam, plus target critic',wB],['Saved activations for the observation batch (next observations run without gradients)',actB],['CUDA context and allocator',2**30]]}}
+
+function cmpControlled(){const d=CS.dom,ks=CS.pick[d],g=GPUS[CS.gpu];
+ let out=`<p class="lead">Give every architecture the same problem, data, batch, precision and GPU, then compare what each one costs. Numbers are estimates from measured per-model figures and standard formulas; run the measurement script to replace them with your own.</p>
+ <div class="seg" role="group" aria-label="Problem">${CDOMS.map(([k,l])=>`<button type="button" data-cdom="${k}" aria-pressed="${d===k}">${l}</button>`).join('')}</div>${pickHTML(d)}<div class="cform">`;
+ if(d==='vision')out+=numIn('v','n','Training images',1000,1e8,1000)+numIn('v','ep','Epochs',1,1000)+numIn('v','b','Batch size',1,4096)+numIn('v','w','Data-loader workers',0,64)+`<div><label>Image size</label>${segIn('res',[[128,'128'],[224,'224'],[384,'384']])}</div>`;
+ if(d==='llm')out+=`<div class="wide"><label>Method</label>${segIn('l.meth',[['full','Full fine-tune'],['lora','LoRA'],['qlora','QLoRA (4-bit)'],['oft','OFT']])}</div>`+numIn('l','n','Training examples',100,1e9,100)+numIn('l','seq','Tokens per example',128,131072,128)+numIn('l','ep','Epochs',1,100)+numIn('l','b','Micro-batch per GPU',1,256)+(CS.l.meth==='full'?'':numIn('l','r',CS.l.meth==='oft'?'OFT block size':'LoRA rank',1,1024));
+ if(d==='pix')out+=numIn('x','frames','Environment frames',10000,1e9,10000)+numIn('x','rep','Action repeat',1,8)+numIn('x','b','Batch size',16,4096)+numIn('x','cap','Replay capacity (transitions)',1e4,1e8,1e4)+numIn('x','A','Action dimensions',1,64);
+ out+=gpuSel('cGpu')+`<div><label for="cMfu">GPU utilization (MFU) %</label><input id="cMfu" type="number" min="1" max="80" value="${CS.mfu}" data-cs="mfu"></div>`+
+  (d!=='pix'?`<div><label>Precision</label>${d==='vision'?segIn('prec',[['bf16','bf16 mixed'],['fp32','fp32']]):'<p class="hint">bf16 mixed precision</p>'}</div>`:'')+
+  `<div><label><input type="checkbox" data-cs="ckpt"${CS.ckpt?' checked':''} style="width:auto;min-height:0;margin-inline-end:8px">Gradient checkpointing</label><p class="hint">Saves activation memory for about a third more compute.</p></div></div>`;
+ if(!ks.length)return out+'<p class="hint">Pick at least one model.</p>';
+ const fn=({vision,llm:lm,pix:pixel})[d],R=ks.map(k=>[CATALOG(d)[k].n,fn(k),k]),meas=k=>MEAS.find(r=>r.key===k&&r.task===d);
+ if(d==='pix')out+=`<p class="hint">Reality check: DrQ-v2 reports most tasks taking about 8 hours on one GPU, much longer than a FLOP count suggests. Small networks are held back by the simulator, data transfer and kernel launches, so lower the utilization or use measured step times.</p>`;
+ out+=`<div class="tblw"><table class="ctbl"><thead><tr><th scope="col">Model</th><th scope="col">Trainable params</th><th scope="col">Tokens per sample</th><th scope="col">Total compute</th><th scope="col">GPU time on ${esc(g.n)}</th><th scope="col">Peak GPU memory</th><th scope="col">Training overhead</th><th scope="col">Host RAM</th></tr></thead><tbody>${R.map(([n,r,k])=>{const ms=meas(k);return`<tr><th scope="row">${esc(n)}${r.approx?' <small>approx.</small>':''}${ms?' <span class="tagm">measured</span>':''}</th><td>${fmtN(r.train)}${r.train<r.params?` <small>of ${fmtN(r.params)}</small>`:''}</td><td>${r.tokS?fmtN(r.tokS):'n/a'}</td><td>${fmtF(r.fl)}</td><td>${fmtH(r.gh)}${CS.gpu in CLOUD?` <small>${money(r.gh*g.rate)}</small>`:''}${ms&&ms.step_ms?`<small>measured ${(+ms.step_ms).toFixed(0)} ms/step</small>`:''}</td><td class="${r.fit?'':'warnc'}">${fmtB(r.mem)}${r.fit?'':` <small>needs ${Math.ceil(r.mem/(g.mem*2**30*.9))} GPUs or less memory</small>`}${ms&&ms.peak_gpu_gb?`<small>measured ${(+ms.peak_gpu_gb).toFixed(1)} GB</small>`:''}</td><td>${fmtB(r.over)}</td><td>${fmtB(r.ram)}${ms&&ms.host_ram_gb?`<small>measured ${(+ms.host_ram_gb).toFixed(1)} GB</small>`:''}</td></tr>`}).join('')}</tbody></table></div>`;
+ out+=bars('GPU time','hours',R.map(([n,r])=>[n,r.gh,fmtH(r.gh)]))+bars('Peak GPU memory','',R.map(([n,r])=>[n,r.mem,fmtB(r.mem),r.fit?'':'does not fit'],),{foot:`Your GPU has ${g.mem} GB.`})+bars('Training overhead (memory beyond the weights themselves)','',R.map(([n,r])=>[n,r.over,fmtB(r.over)]))+bars('Host RAM','',R.map(([n,r])=>[n,r.ram,fmtB(r.ram)]));
+ const top=R[0][1];out+=`<details class="src"><summary>Memory breakdown for ${esc(R[0][0])}</summary><ul>${top.parts.map(([l,b])=>`<li>${esc(l)}: ${fmtB(b)}</li>`).join('')}</ul></details>`;
+ const how={vision:`Compute = 3 × forward FLOPs (backward costs about twice the forward) × images × epochs. Memory = 16 bytes per parameter for weights, gradients and Adam + batch × measured activations (halved for bf16) + 1 GB. Host RAM = workers × 2 prefetched batches of decoded float images + a CPU copy of the weights + 2 GB.`,
+  llm:`Compute = 6 × active parameters × tokens for full fine-tuning, 4 × for LoRA, QLoRA and OFT (no weight gradients for frozen layers), +2 × with checkpointing, plus attention. Activations use Korthikanti et al.'s 34 × sequence × batch × hidden bytes per layer with FlashAttention (${paperLink('2205.05198')}). QLoRA weights take about 0.52 bytes per parameter (NF4 with double quantization). LoRA is applied to every linear layer. OFT counts block-diagonal skew-symmetric blocks.`,
+  pix:`Each environment step at the action repeat is one update on a batch, as in DrQ-v2. Per sample: encoder forward on the observation and the next observation, backward on the observation, plus two 1024-unit Q networks and the actor. Host RAM is the replay buffer storing single 3×84×84 uint8 frames (stacking happens when sampling). Small networks rarely reach high GPU utilization; DrQ-v2 reports most tasks training in about 8 hours on one GPU.`}[d];
+ out+=`<details class="src" open><summary>How these are computed</summary><p class="hint">${how}</p>${d==='pix'?`<p class="hint">Replay buffer: ${fmtB(top.ram-2*2**30)} of images. CPU→GPU traffic over the run: ${fmtB(top.io)}.</p>`:''}</details>`;
+ return out}
+
+function cmpMeasure(){const rows=MEAS;return `<p class="lead">Estimates are a starting point. To compare architectures under truly controlled conditions, run the same short benchmark on your own GPU and import the results; they show up as “measured” in the Controlled experiment table.</p>
+ <ol class="steps"><li>Download the script: <button type="button" class="btn" id="benchDl">Download bench_compare.py</button> <button type="button" class="btn" id="benchCp">Copy</button></li>
+ <li>Install: <code>pip install torch timm psutil</code> (add <code>transformers peft</code> for language models).</li>
+ <li>Run, for example:<pre>python bench_compare.py --task vision --models resnet50 seresnet50 convmixer_768_32 deit_small --batch 64 --res 224 --steps 30
+python bench_compare.py --task pix --models drqv2 convmixer_256_8 vit_tiny_p12 resnet18 --batch 256
+python bench_compare.py --task llm --models Qwen/Qwen2.5-0.5B --seq 1024 --batch 4 --method lora</pre></li>
+ <li>It measures parameters, FLOPs, step time, samples and tokens per second, peak GPU memory and peak host RAM with identical random data, batch, precision and steps for every model, and writes <code>bench_results.json</code>.</li></ol>
+ <div class="row"><div><label for="measIn">Paste bench_results.json or choose the file</label><textarea id="measIn" placeholder='{"results":[...]}'></textarea><input type="file" id="measFile" accept=".json,application/json"></div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn fill" id="measAdd">Import results</button>${rows.length?'<button type="button" class="btn" id="measClear">Clear measured results</button>':''}</div><p class="hint" id="measMsg" role="status"></p>
+ ${rows.length?`<div class="tblw"><table class="ctbl"><thead><tr><th scope="col">Model</th><th scope="col">Task</th><th scope="col">Device</th><th scope="col">Params</th><th scope="col">ms per step</th><th scope="col">Samples/s</th><th scope="col">Tokens/s</th><th scope="col">Peak GPU</th><th scope="col">Peak RAM</th><th scope="col">MFU</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${esc(r.name||r.key)}</th><td>${esc(r.task)}</td><td>${esc(r.device||'')}</td><td>${r.params?fmtN(+r.params):''}</td><td>${r.step_ms?(+r.step_ms).toFixed(1):''}</td><td>${r.samples_per_s?(+r.samples_per_s).toFixed(0):''}</td><td>${r.tokens_per_s?fmtN(+r.tokens_per_s):''}</td><td>${r.peak_gpu_gb?(+r.peak_gpu_gb).toFixed(2)+' GB':''}</td><td>${r.host_ram_gb?(+r.host_ram_gb).toFixed(2)+' GB':''}</td><td>${r.mfu?(+r.mfu*100).toFixed(0)+'%':''}</td></tr>`).join('')}</tbody></table></div>`+
+  bars('Measured step time','ms',rows.filter(r=>r.step_ms).map(r=>[r.name||r.key,+r.step_ms,(+r.step_ms).toFixed(1)]))+bars('Measured peak GPU memory','GB',rows.filter(r=>r.peak_gpu_gb).map(r=>[r.name||r.key,+r.peak_gpu_gb,(+r.peak_gpu_gb).toFixed(2)])):''}`}
+
+function cmpRender(h){const sub=(h.match(/^compare-(models|controlled|measure)$/)||[])[1]||CS.sub;CS.sub=sub;csSave();
+ const T=[['models','Models side by side'],['controlled','Controlled experiment'],['measure','Measure on your GPU']];
+ $('cmpMain').innerHTML=`<h1>Compare</h1><nav class="nav scroll" aria-label="Compare tools">${T.map(([k,l])=>`<a href="#compare-${k}"${sub===k?' aria-current="page"':''}>${l}</a>`).join('')}</nav>`+({models:cmpModels,controlled:cmpControlled,measure:cmpMeasure})[sub]()}
+const cmpRe=()=>cmpRender('compare-'+CS.sub);
+$('cmpMain').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.cdom){CS.dom=t.dataset.cdom;cmpRe()}
+ else if(t.dataset.cpick){const l=CS.pick[CS.dom],k=t.dataset.cpick,i=l.indexOf(k);i>=0?l.splice(i,1):l.length<8&&l.push(k);cmpRe()}
+ else if(t.dataset.cseg){const [a,b]=t.dataset.cseg.split('.'),v=isNaN(+t.dataset.v)?t.dataset.v:+t.dataset.v;b?CS[a][b]=v:CS[a]=v;cmpRe()}
+ else if(t.id==='benchDl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('benchSrc').textContent.trim()+'\n'],{type:'text/x-python'}));a.download='bench_compare.py';document.body.appendChild(a);a.click();a.remove()}
+ else if(t.id==='benchCp'){navigator.clipboard?.writeText($('benchSrc').textContent.trim()+'\n').then(()=>{t.textContent='Copied'},()=>{t.textContent='Copy failed'})}
+ else if(t.id==='measAdd')importMeas($('measIn').value);
+ else if(t.id==='measClear'){MEAS=[];try{localStorage.removeItem('bt-measured')}catch(e){}cmpRe()}});
+$('cmpMain').addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.cn){const [g,k]=t.dataset.cn.split('.'),v=+t.value;if(Number.isFinite(v)&&v>=+t.min&&v<=+t.max){CS[g][k]=v;cmpRe()}else t.value=CS[g][k]}
+ else if(t.dataset.cs==='gpu'&&GPUS[t.value]){CS.gpu=t.value;cmpRe()}
+ else if(t.dataset.cs==='mfu'){const v=+t.value;if(v>=1&&v<=80){CS.mfu=v;cmpRe()}}
+ else if(t.dataset.cs==='ckpt'){CS.ckpt=t.checked;cmpRe()}
+ else if(t.id==='measFile'&&t.files[0]){if(t.files[0].size>2e6){$('measMsg').textContent='That file is over 2 MB.';return}t.files[0].text().then(importMeas)}});
+function importMeas(txt){let j;try{j=JSON.parse(txt)}catch(e){$('measMsg').textContent='That is not valid JSON.';return}
+ const arr=Array.isArray(j)?j:Array.isArray(j.results)?j.results:null;if(!arr){$('measMsg').textContent='Expected {"results":[...]} from bench_compare.py.';return}
+ const num=v=>Number.isFinite(+v)&&+v>=0?+v:undefined,str=v=>typeof v==='string'?v.slice(0,80):undefined;
+ const HFMAP={'Qwen/Qwen2.5-0.5B':'qwen25_05b','meta-llama/Llama-3.2-1B':'llama32_1b','mistralai/Mistral-7B-v0.1':'mistral_7b','Qwen/Qwen2.5-7B':'qwen25_7b','meta-llama/Llama-3.1-8B':'llama31_8b','mistralai/Mixtral-8x7B-v0.1':'mixtral','meta-llama/Llama-3.1-70B':'llama31_70b','state-spaces/mamba-2.8b-hf':'mamba28'};
+ const clean=arr.slice(0,100).filter(r=>r&&typeof r==='object'&&typeof r.key==='string').map(r=>({key:(HFMAP[r.key]||r.key).slice(0,80),name:str(r.name)||r.key.slice(0,80),task:['vision','llm','pix'].includes(r.task)?r.task:'vision',device:str(r.device),
+  params:num(r.params),step_ms:num(r.step_ms),samples_per_s:num(r.samples_per_s),tokens_per_s:num(r.tokens_per_s),peak_gpu_gb:num(r.peak_gpu_gb),host_ram_gb:num(r.host_ram_gb),mfu:num(r.mfu)}));
+ if(!clean.length){$('measMsg').textContent='No results found in that file.';return}
+ for(const r of clean){const i=MEAS.findIndex(m=>m.key===r.key&&m.task===r.task);i>=0?MEAS[i]=r:MEAS.push(r)}MEAS=MEAS.slice(-200);
+ try{localStorage.setItem('bt-measured',JSON.stringify(MEAS))}catch(e){}cmpRe();$('measMsg').textContent=`Imported ${clean.length} result${clean.length===1?'':'s'}.`}
 
 $('pFam').innerHTML=[['all','All families and methods'],...FAMILIES.map(f=>[f.id,f.name.replace(/ \(.*\)/,'')]),...CATS.map(c=>[c.key,c.label+' methods'])].map(([k,l])=>`<button type="button" class="chip" data-pf="${k}" aria-pressed="${k===pFam}">${esc(l)}</button>`).join('');
 $('pFam').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;pFam=b.dataset.pf;document.querySelectorAll('#pFam .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.pf===pFam));papersRender()});
@@ -1386,5 +1610,131 @@ fill();update();stepsUI();route();
 window.TP={get S(){return S},applyUpdates,splitBlock};loadNews();
 addMsg('assistant',BUILDS.length||curId?'Welcome back. Pick a build on the left or tell me what to change.':'Tell me what you want to build: the robot or model, what data you have, and your budget. I will fill in the steps and the rig as we talk.');
 }
+</script>
+<script type="text/plain" id="benchSrc">
+"""Bullet-Train controlled benchmark: train every model on the same random data,
+batch, precision and number of steps, and record what each one costs.
+
+  pip install torch timm psutil            # vision and pixel control
+  pip install transformers peft            # language models
+  python bench_compare.py --task vision --models resnet50 convmixer_768_32 deit_small --batch 64
+  python bench_compare.py --task pix --models drqv2 convmixer_256_8 vit_tiny_p12 resnet18
+  python bench_compare.py --task llm --models Qwen/Qwen2.5-0.5B --seq 1024 --batch 4 --method lora
+
+Writes bench_results.json; import it in Bullet-Train's Compare tab (Measure on your GPU).
+"""
+import argparse, json, time, threading, gc
+import torch, torch.nn as nn
+from torch.utils.flop_counter import FlopCounterMode
+
+TIMM = {'resnet50': 'resnet50', 'seresnet50': 'seresnet50', 'convmixer_768_32': 'convmixer_768_32', 'convmixer_1536_20': 'convmixer_1536_20',
+        'convnext_tiny': 'convnext_tiny', 'swin_tiny': 'swin_tiny_patch4_window7_224', 'deit_small': 'deit_small_patch16_224',
+        'deit_base': 'deit_base_patch16_224', 'efficientnet_b0': 'efficientnet_b0', 'mobilenetv2': 'mobilenetv2_100'}
+PEAK_TFLOPS = None  # set with --peak-tflops to report MFU
+
+class DrQv2Encoder(nn.Module):
+    def __init__(s, c=9):
+        super().__init__()
+        s.net = nn.Sequential(nn.Conv2d(c, 32, 3, 2), nn.ReLU(), *[m for _ in range(3) for m in (nn.Conv2d(32, 32, 3, 1), nn.ReLU())], nn.Flatten())
+    def forward(s, x): return s.net(x / 255.0 - 0.5)
+
+class RamPeak:
+    """Samples this process's resident memory in a thread."""
+    def __enter__(s):
+        import psutil
+        s.p, s.peak, s.run = psutil.Process(), 0, True
+        s.t = threading.Thread(target=s.loop, daemon=True); s.t.start(); return s
+    def loop(s):
+        while s.run: s.peak = max(s.peak, s.p.memory_info().rss); time.sleep(0.02)
+    def __exit__(s, *a): s.run = False; s.t.join()
+
+def vision_model(key, a):
+    import timm
+    name = TIMM.get(key, key)
+    kw = {'img_size': a.res} if any(n in name for n in ('swin', 'deit', 'vit')) else {}
+    return timm.create_model(name, pretrained=False, num_classes=1000, **kw)
+
+def pix_model(key, a):
+    import timm
+    from timm.models.convmixer import ConvMixer
+    enc = {'drqv2': lambda: DrQv2Encoder(),
+           'resnet18': lambda: timm.create_model('resnet18', in_chans=9, num_classes=0),
+           'vit_tiny_p12': lambda: timm.create_model('vit_tiny_patch16_224', patch_size=12, img_size=84, in_chans=9, num_classes=0),
+           'convmixer_256_8': lambda: ConvMixer(dim=256, depth=8, kernel_size=7, patch_size=7, in_chans=9, num_classes=0)}[key]()
+    fd = enc(torch.zeros(1, 9, 84, 84)).flatten(1).shape[1]
+    return nn.Sequential(enc, nn.Flatten(), nn.Linear(fd, 50), nn.LayerNorm(50), nn.Tanh(), nn.Linear(50, 1024), nn.ReLU(), nn.Linear(1024, 1))
+
+def run(key, a, dev):
+    amp = a.precision == 'bf16'
+    if a.task == 'llm':
+        from transformers import AutoModelForCausalLM, AutoConfig
+        cfg = AutoConfig.from_pretrained(key)
+        model = AutoModelForCausalLM.from_config(cfg, torch_dtype=torch.bfloat16 if amp else torch.float32)
+        if a.method in ('lora', 'oft'):
+            import peft
+            tgt = 'all-linear'
+            pc = peft.LoraConfig(r=a.rank, target_modules=tgt) if a.method == 'lora' else peft.OFTConfig(oft_block_size=a.rank, r=0, target_modules=tgt)
+            model = peft.get_peft_model(model, pc)
+        if a.ckpt: model.gradient_checkpointing_enable()
+        x = torch.randint(0, cfg.vocab_size, (a.batch, a.seq), device=dev)
+        step_in, tokens = (lambda: model(input_ids=x, labels=x).loss), a.batch * a.seq
+    else:
+        model = (vision_model if a.task == 'vision' else pix_model)(key, a)
+        shape = (a.batch, 3, a.res, a.res) if a.task == 'vision' else (a.batch, 9, 84, 84)
+        x = torch.randn(shape, device=dev) if a.task == 'vision' else torch.randint(0, 255, shape, device=dev).float()
+        y = torch.randint(0, 1000, (a.batch,), device=dev)
+        lossf = nn.CrossEntropyLoss() if a.task == 'vision' else (lambda o, t: o.pow(2).mean())
+        step_in, tokens = (lambda: lossf(model(x), y)), None
+    model.to(dev).train()
+    params = sum(p.numel() for p in model.parameters())
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=1e-4)
+    ctx = (lambda: torch.autocast(dev.type, dtype=torch.bfloat16)) if amp and a.task != 'llm' else (lambda: torch.autocast(dev.type, enabled=False))
+    def step():
+        with ctx(): loss = step_in()
+        loss.backward(); opt.step(); opt.zero_grad(set_to_none=True)
+    with FlopCounterMode(display=False) as fc: step()
+    flops = fc.get_total_flops()
+    sync = torch.cuda.synchronize if dev.type == 'cuda' else (lambda: None)
+    for _ in range(a.warmup): step()
+    sync()
+    if dev.type == 'cuda': torch.cuda.reset_peak_memory_stats()
+    with RamPeak() as ram:
+        t = time.perf_counter()
+        for _ in range(a.steps): step()
+        sync(); dt = (time.perf_counter() - t) / a.steps
+    r = dict(key=key, name=key, task=a.task, device=torch.cuda.get_device_name() if dev.type == 'cuda' else 'cpu', params=params, trainable=trainable,
+             batch=a.batch, precision=a.precision, flops_per_step=flops, step_ms=dt * 1000, samples_per_s=a.batch / dt,
+             tokens_per_s=(tokens / dt) if tokens else None, host_ram_gb=ram.peak / 2**30,
+             peak_gpu_gb=torch.cuda.max_memory_allocated() / 2**30 if dev.type == 'cuda' else None,
+             mfu=(flops / dt / (a.peak_tflops * 1e12)) if a.peak_tflops else None)
+    if a.task == 'vision': r['res'] = a.res
+    if a.task == 'llm': r.update(seq=a.seq, method=a.method)
+    return r
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser()
+    p.add_argument('--task', choices=['vision', 'pix', 'llm'], required=True)
+    p.add_argument('--models', nargs='+', required=True)
+    p.add_argument('--batch', type=int, default=32); p.add_argument('--res', type=int, default=224)
+    p.add_argument('--seq', type=int, default=1024); p.add_argument('--method', choices=['full', 'lora', 'oft'], default='lora')
+    p.add_argument('--rank', type=int, default=16, help='LoRA rank or OFT block size')
+    p.add_argument('--precision', choices=['bf16', 'fp32'], default='bf16'); p.add_argument('--ckpt', action='store_true')
+    p.add_argument('--steps', type=int, default=30); p.add_argument('--warmup', type=int, default=5)
+    p.add_argument('--peak-tflops', type=float, help="your GPU's dense bf16 TFLOPS, to report MFU")
+    p.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
+    p.add_argument('--out', default='bench_results.json')
+    a = p.parse_args(); dev = torch.device(a.device); torch.manual_seed(0)
+    out = []
+    for k in a.models:
+        try:
+            r = run(k, a, dev); out.append(r)
+            print(f"{k:22s} {r['step_ms']:8.1f} ms/step  {r['samples_per_s']:8.1f} samples/s  GPU {r['peak_gpu_gb'] or 0:.2f} GB  RAM {r['host_ram_gb']:.2f} GB")
+        except Exception as e:
+            print(f'{k}: failed ({type(e).__name__}: {e})')
+        gc.collect()
+        if dev.type == 'cuda': torch.cuda.empty_cache()
+    json.dump({'results': out, 'settings': vars(a)}, open(a.out, 'w'), indent=1)
+    print('wrote', a.out)
 </script>
 </body></html>

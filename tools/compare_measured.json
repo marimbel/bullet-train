@@ -1,0 +1,237 @@
+{
+ "vision": {
+  "resnet50": {
+   "128": {
+    "params": 25557032,
+    "gflops": 2.673246208,
+    "act_mb_fp32": 27.166900634765625,
+    "tokens": null
+   },
+   "224": {
+    "params": 25557032,
+    "gflops": 8.178368512,
+    "act_mb_fp32": 82.33877563476562,
+    "tokens": null
+   },
+   "384": {
+    "params": 25557032,
+    "gflops": 24.026447872,
+    "act_mb_fp32": 241.16690063476562,
+    "tokens": null
+   }
+  },
+  "seresnet50": {
+   "128": {
+    "params": 28088024,
+    "gflops": 2.678276096,
+    "act_mb_fp32": 34.160736083984375,
+    "tokens": null
+   },
+   "224": {
+    "params": 28088024,
+    "gflops": 8.1833984,
+    "act_mb_fp32": 103.51229858398438,
+    "tokens": null
+   },
+   "384": {
+    "params": 28088024,
+    "gflops": 24.03147776,
+    "act_mb_fp32": 303.1607360839844,
+    "tokens": null
+   }
+  },
+  "convmixer_768_32": {
+   "128": {
+    "params": 21110248,
+    "gflops": 13.085620224,
+    "act_mb_fp32": 123.40518188476562,
+    "tokens": 324
+   },
+   "224": {
+    "params": 21110248,
+    "gflops": 41.353703424,
+    "act_mb_fp32": 388.3426818847656,
+    "tokens": 1024
+   },
+   "384": {
+    "params": 21110248,
+    "gflops": 117.758294016,
+    "act_mb_fp32": 1104.4989318847656,
+    "tokens": 2916
+   }
+  },
+  "convmixer_1536_20": {
+   "128": {
+    "params": 51625960,
+    "gflops": 32.338292736,
+    "act_mb_fp32": 232.76748657226562,
+    "tokens": 324
+   },
+   "224": {
+    "params": 51625960,
+    "gflops": 102.198337536,
+    "act_mb_fp32": 733.5448303222656,
+    "tokens": 1024
+   }
+  },
+  "convnext_tiny": {
+   "128": {
+    "params": 28589128,
+    "gflops": 2.910769152,
+    "act_mb_fp32": 33.999305725097656,
+    "tokens": null
+   },
+   "224": {
+    "params": 28589128,
+    "gflops": 8.911062528,
+    "act_mb_fp32": 104.1029052734375,
+    "tokens": null
+   },
+   "384": {
+    "params": 28589128,
+    "gflops": 26.184634368,
+    "act_mb_fp32": 305.91629791259766,
+    "tokens": null
+   }
+  },
+  "swin_tiny": {
+   "128": {
+    "params": 28282594,
+    "gflops": 4.084539648,
+    "act_mb_fp32": 43.70503234863281,
+    "tokens": 1024
+   },
+   "224": {
+    "params": 28288354,
+    "gflops": 8.981133312,
+    "act_mb_fp32": 102.2050552368164,
+    "tokens": 3136
+   },
+   "384": {
+    "params": 28288354,
+    "gflops": 28.599403008,
+    "act_mb_fp32": 315.7885513305664,
+    "tokens": 9216
+   }
+  },
+  "deit_small": {
+   "128": {
+    "params": 21999976,
+    "gflops": 2.876768256,
+    "act_mb_fp32": 18.69324493408203,
+    "tokens": 65
+   },
+   "224": {
+    "params": 22050664,
+    "gflops": 9.197764608,
+    "act_mb_fp32": 56.653114318847656,
+    "tokens": 197
+   },
+   "384": {
+    "params": 22196584,
+    "gflops": 30.980702208,
+    "act_mb_fp32": 165.93152618408203,
+    "tokens": 577
+   }
+  },
+  "deit_base": {
+   "128": {
+    "params": 86466280,
+    "gflops": 11.274289152,
+    "act_mb_fp32": 37.182777404785156,
+    "tokens": 65
+   },
+   "224": {
+    "params": 86567656,
+    "gflops": 35.127656448,
+    "act_mb_fp32": 112.69062042236328,
+    "tokens": 197
+   },
+   "384": {
+    "params": 86859496,
+    "gflops": 110.968700928,
+    "act_mb_fp32": 330.06168365478516,
+    "tokens": 577
+   }
+  },
+  "efficientnet_b0": {
+   "128": {
+    "params": 5288548,
+    "gflops": 0.254529536,
+    "act_mb_fp32": 27.8380126953125,
+    "tokens": null
+   },
+   "224": {
+    "params": 5288548,
+    "gflops": 0.771629504,
+    "act_mb_fp32": 84.4278564453125,
+    "tokens": null
+   },
+   "384": {
+    "params": 5288548,
+    "gflops": 2.260250624,
+    "act_mb_fp32": 247.3380126953125,
+    "tokens": null
+   }
+  },
+  "mobilenetv2": {
+   "128": {
+    "params": 3504872,
+    "gflops": 0.198148096,
+    "act_mb_fp32": 24.620513916015625,
+    "tokens": null
+   },
+   "224": {
+    "params": 3504872,
+    "gflops": 0.601548544,
+    "act_mb_fp32": 74.84561157226562,
+    "tokens": null
+   },
+   "384": {
+    "params": 3504872,
+    "gflops": 1.762852864,
+    "act_mb_fp32": 219.43301391601562,
+    "tokens": null
+   }
+  }
+ },
+ "pixel_rl": {
+  "drqv2": {
+   "params": 1990518,
+   "gflops": 0.088481984,
+   "act_mb_fp32": 0.950347900390625,
+   "tokens": null,
+   "feat_dim": 39200,
+   "encoder_params": 30368
+  },
+  "resnet18": {
+   "params": 11221078,
+   "gflops": 0.658549248,
+   "act_mb_fp32": 3.370025634765625,
+   "tokens": null,
+   "feat_dim": 512,
+   "encoder_params": 11195328
+  },
+  "vit_tiny_p12": {
+   "params": 5607318,
+   "gflops": 0.578286336,
+   "act_mb_fp32": 7.3637237548828125,
+   "tokens": 50,
+   "feat_dim": 192,
+   "encoder_params": 5597568
+  },
+  "convmixer_256_8": {
+   "params": 763542,
+   "gflops": 0.212435968,
+   "act_mb_fp32": 7.341461181640625,
+   "tokens": 144,
+   "feat_dim": 256,
+   "encoder_params": 750592
+  }
+ },
+ "meta": {
+  "torch": "2.15.0+cu132",
+  "timm": "1.0.32",
+  "method": "CPU, batch 1, per-sample; FLOPs from torch FlopCounterMode (2 per multiply-add); activations = unique non-parameter tensors saved for backward, fp32"
+ }
+}
