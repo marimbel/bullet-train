@@ -317,6 +317,19 @@ app.post('/api/summarize', async (req, res) => {
 });
 
 app.get('/healthz', (_, res) => res.send('ok'));
+// Cloud Run's front end reserves some paths ending in "z", so /healthz can 404 there; /health always reaches the app
+app.get('/health', (_, res) => res.send('ok'));
+// A plain page at the API's own address, so opening it in a browser shows that it is running
+app.get('/', (_, res) => {
+  res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bullet-Train API</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#1a0f1f;color:#fff;font:16px/1.5 system-ui,sans-serif">
+<main style="max-width:520px;padding:32px;text-align:center">
+<h1 style="margin:0 0 8px;font-size:28px">Bullet-Train API is running</h1>
+<p style="margin:0 0 20px;color:#c6b6d2">This server powers search, plans, chat, news and live training for the Bullet-Train app. There is nothing to use here directly.</p>
+<a href="https://marimbel.github.io/bullet-train/" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#c6f36b;color:#1a0f1f;font-weight:600;text-decoration:none">Open the app</a>
+</main></body></html>`);
+});
 
 // ---------- Live training relay: trainer publishes, VELA and Bullet-Train subscribe ----------
 const server = http.createServer(app);
