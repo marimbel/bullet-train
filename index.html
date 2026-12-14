@@ -73,17 +73,18 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
   <nav class="tabs scroll" aria-label="Views"><a href="#build">Build</a><a href="#explore">Explore</a><a href="#models">Models</a><a href="#training">Training</a><a href="#finetuning">Fine-tuning</a><a href="#compare">Compare</a><a href="#papers">Papers &amp; authors</a><a href="#research">Research</a><a href="#rag">RAG</a><a href="#live">Live training</a></nav>
   <button class="btn fill" id="newB" type="button">New build</button>
 </header>
-<details class="conn" id="connBox"><summary><span class="dot" id="connDot"></span><b id="connLabel">Backend not connected</b> · live search, AI chat and training streams use your Bullet-Train API</summary>
+<details class="conn" id="connBox" hidden><summary><span class="dot" id="connDot"></span><b id="connLabel">Backend not connected</b> · live search, AI chat and training streams use your Bullet-Train API</summary>
   <div class="row"><div><label for="apiUrl">Bullet-Train API URL</label><input id="apiUrl" placeholder="https://bullet-train-api-xxxxx.run.app" inputmode="url"></div><button class="btn" id="apiSave" type="button">Save</button></div>
 </details>
 
 <style>
 .ws{display:flex;flex-wrap:wrap;max-width:1600px;margin:0 auto}
-.lib{flex:1 1 280px;max-width:330px;border-right:1px solid var(--ln);padding:18px;display:flex;flex-direction:column;gap:12px}
-.mid{flex:999 1 520px;padding:18px clamp(14px,2vw,28px);display:flex;flex-direction:column;gap:16px}
-.rigp{flex:1 1 330px;max-width:390px;border-left:1px solid var(--ln);background:var(--pan2);padding:18px;display:flex;flex-direction:column;gap:12px}
-@media(max-width:1100px){.lib,.rigp{max-width:none;border:0;border-top:1px solid var(--ln)}.mid{order:1;flex-basis:100%}.rigp{order:2}.lib{order:3}}
-.lib h2,.rigp h2{font:500 20px "Inter Tight",Inter,sans-serif}
+.lib{max-width:1240px}.lib .bl{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.libf{display:flex;flex-wrap:wrap;gap:12px}
+#v-build{grid-template-columns:minmax(0,1fr)}fieldset{min-width:0}select,input,textarea{max-width:100%}.mid{width:100%;box-sizing:border-box}
+.mid{flex:1 1 100%;min-width:0;max-width:1100px;margin:0 auto;padding:18px clamp(14px,2vw,28px) 48px;display:flex;flex-direction:column;gap:16px}
+.rigbox{border-top:1px solid var(--ln);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+
+.rigbox h3{font:500 20px "Inter Tight",Inter,sans-serif;margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:36px;padding:4px 12px;border-radius:18px;border:1px solid var(--ln);background:transparent;cursor:pointer;font-size:13px;font-weight:500}
 .chip[aria-pressed=true]{border-color:var(--pur);background:var(--sel);color:#e3d4ff}
@@ -99,10 +100,9 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
 .empty{font-size:13px;color:var(--mu);border:1px dashed var(--ln);border-radius:10px;padding:12px}
 .lib details summary{cursor:pointer;font-size:13px;color:var(--mu);min-height:32px}
 </style>
-<main id="v-build" data-view="build" class="ws">
-<aside class="lib" aria-label="Builds library">
-  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>Builds</h2><span class="hint" id="libCount"></span></div>
-  <div><label for="bSearch">Search builds</label><input id="bSearch" type="search" placeholder="robot, GPU, method…" style="margin-top:6px"></div>
+<main class="vw lib" data-view="builds" hidden aria-label="Builds">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h1 style="font-size:clamp(28px,3.4vw,38px)">Builds</h1><span class="hint" id="libCount"></span></div><button class="btn fill" id="newB2" type="button">New build</button></div>
+  <div class="libf"><div style="flex:1 1 280px"><label for="bSearch">Search builds</label><input id="bSearch" type="search" placeholder="robot, GPU, method…" style="margin-top:6px"></div></div>
   <div class="chips" id="fDom" aria-label="Filter by domain"></div>
   <div class="chips" id="fWhere" aria-label="Filter by where it trains"></div>
   <div class="chips" id="fBud" aria-label="Filter by budget"></div>
@@ -116,20 +116,22 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
       <label for="bkIn">Paste builds JSON to import</label><textarea id="bkIn"></textarea>
       <button class="btn sm" id="bkImport" type="button">Import</button><p class="hint" id="bkSt"></p>
     </div></details>
-</aside>
+</main>
+<main id="v-build" data-view="build" class="ws">
+
 
 <style>
 .ttl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .ttl input{flex:1 1 280px;font:300 clamp(26px,3vw,34px)/1.1 "Inter Tight",Inter,sans-serif;background:transparent;border:1px solid transparent;padding:4px 8px;margin-inline-start:-8px}
 .ttl input:hover,.ttl input:focus{border-color:var(--ln)}
-.steps{list-style:none;margin:0;padding:0;display:flex;gap:6px;overflow-x:auto}
+.steps{list-style:none;margin:0;padding:0;display:flex;gap:6px;overflow-x:auto}.steps li{flex:none}
 .steps button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border-radius:10px;border:1px solid var(--ln);background:transparent;cursor:pointer;white-space:nowrap;color:var(--mu)}
 .steps button i{font-style:normal;width:24px;height:24px;border-radius:12px;border:1px solid var(--dusk);display:grid;place-items:center;font-size:12px}
 .steps button.done i{background:var(--dusk);border-color:var(--dusk);color:#1a0f1f}
 .steps button[aria-current=step]{border-color:var(--pur);color:var(--ink);background:#2d1d4d}
 .steps button[aria-current=step] i{border-color:var(--pur);color:var(--pur);background:transparent}
 .panel{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:clamp(14px,2vw,20px);display:grid;gap:14px}
-[data-step][hidden],[data-view][hidden]{display:none}
+[data-step][hidden],[data-view][hidden]{display:none!important}
 .nav2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .tier{text-align:left;border:1px solid var(--ln);border-radius:12px;background:var(--bg);padding:14px;cursor:pointer;display:grid;gap:4px;align-content:start}
@@ -137,9 +139,34 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
 .tier b{font:500 17px "Inter Tight",Inter,sans-serif}.tier .p{font:300 28px/1 "Inter Tight",Inter,sans-serif;white-space:nowrap}
 .tier span{font-size:13px;color:var(--mu)}
 </style>
+<style>
+.psbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.psdd{position:relative}
+#psBtn{display:flex;align-items:center;gap:8px}
+#psBtn::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.psmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:min(420px,90vw);background:var(--pan);border:1px solid var(--pur);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.5);padding:6px;display:grid;gap:2px}
+.psmenu[hidden]{display:none}
+.psmenu button{display:grid;grid-template-columns:26px minmax(0,1fr);gap:1px 8px;text-align:left;padding:9px 10px;border-radius:10px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.psmenu button:hover,.psmenu button:focus-visible{background:var(--sel)}.psmenu button[aria-current=true]{background:var(--sel)}
+.psmenu i{grid-row:span 2;font-style:normal;font-size:13px;color:var(--dusk);padding-top:2px}.psmenu b{font-weight:600}.psmenu span{font-size:13px;color:var(--mu)}
+.sum[hidden],.sec[hidden],.strip[hidden]{display:none}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--pan2);font-size:14px}
+.strip .lab{color:var(--dusk)}.strip b{font-weight:600}.strip .mt{display:flex;align-items:center;gap:8px;margin-inline-start:auto;color:var(--mu)}
+.strip .mt .meter{width:110px;height:8px}
+.steps button small{display:block;font-size:12px;color:var(--mu);font-weight:400}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(440px,100vw);transform:translateX(100%);transition:transform .25s ease;visibility:hidden;border-radius:0;border-width:0 0 0 1px;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+.drawer.open{transform:none;visibility:visible}
+.drawer .msgs{max-height:none}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 0 16px}
+.dhead h2{padding:0}
+.scrim{position:fixed;inset:0;z-index:49;background:rgba(10,5,12,.55)}
+.scrim[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+</style>
 <section class="mid">
-  <div class="ttl"><label for="bName" class="vh">Build name</label><input id="bName"><span class="hint" id="saveSt"></span><button class="btn sm" id="dupB" type="button">Duplicate</button><button class="btn fill sm" id="saveB" type="button">Save build</button></div>
+  <div class="ttl"><label for="bName" class="vh">Build name</label><input id="bName"><span class="hint" id="saveSt"></span><a class="btn sm" href="#builds" style="text-decoration:none;display:inline-flex;align-items:center">All builds</a><button class="btn sm" id="askB" type="button" aria-controls="chatD" aria-expanded="false">Ask</button><button class="btn sm" id="dupB" type="button">Duplicate</button><button class="btn fill sm" id="saveB" type="button">Save build</button></div>
   <ol class="steps" id="steps" aria-label="Build steps"></ol>
+  <div class="strip" id="strip"></div>
 
   <div class="panel" data-step="1">
     <fieldset><legend>Domain</legend><div class="seg" id="dom"></div></fieldset>
@@ -167,6 +194,17 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
     <div class="row" id="cloudRow"><div><label for="cgpu">Cloud GPU</label><select id="cgpu"></select></div>
       <div><label for="crate">Cloud $ per GPU-hour</label><input id="crate" type="number" step="0.01" min="0.01" inputmode="decimal"></div></div>
     <p class="hint">Prices are samples from December 2026 and change weekly. GPU street prices are far above launch prices right now.</p>
+<section class="rigbox" aria-label="Recommended rig">
+  <h3>Parts for this rig</h3>
+  <div class="seg" id="rigSeg" aria-label="Rig tier" hidden></div>
+  <div id="bom"></div>
+  <div class="tot"><span class="hint" style="font-size:15px">New hardware</span><b id="rigTotal"></b></div>
+  <div class="meter" id="rigMeter" role="img" aria-label="Share of budget"><i></i></div>
+  <p class="hint" id="rigBud"></p>
+  <p class="hint" id="rigTrain"></p>
+  <p class="rnote" id="rigNote" hidden></p>
+  <p class="hint" style="color:var(--dusk)">Sample prices, December 2026. “check” means price it yourself before buying.</p>
+</section>
   </div>
   <div data-step="4" hidden style="display:grid;gap:22px">
 <style>
@@ -219,17 +257,26 @@ th{color:var(--mu);font-weight:500;font-size:13px}td.n{text-align:right;white-sp
 .stats{display:flex;flex-wrap:wrap;gap:8px 24px}.stats div{font-size:13px;color:var(--mu)}.stats b{display:block;font:300 26px/1.1 "Inter Tight",Inter,sans-serif;color:var(--ink);white-space:nowrap}
 pre{background:#120a16;border:1px solid var(--ln);border-radius:8px;padding:12px;font-size:13px;margin:0}
 </style>
+<div class="psbar"><span class="hint" id="psPos"></span><div class="psdd"><button type="button" class="btn" id="psBtn" aria-haspopup="true" aria-expanded="false" aria-controls="psMenu"></button><div class="psmenu" id="psMenu" role="menu" hidden></div></div></div>
 <div class="sum" id="sum"></div>
-<nav class="nav scroll" aria-label="Plan sections">
-  <a href="#strategy">Strategy</a><a href="#models">Models</a><a href="#recipe">Recipe</a><a href="#cost">Cost</a><a href="#stack">Stack</a><a href="#papers">Papers</a><a href="#code">Code</a><a href="#risks">Watch-outs</a>
-</nav>
+
 <div id="plan" class="out"></div>
-<section class="sec"><h3>AI-written plan</h3>
+<section class="sec" id="p-ai"><h3>AI-written plan</h3>
   <div class="tools"><button class="btn" id="aiGo" type="button">Generate plan with Claude</button><span class="hint" id="aiSt">Uses this build, the rule-based plan above and your latest research results as evidence.</span></div>
   <div class="md" id="aiOut"><p class="hint">The plan streams here. It cites only papers, models and repos that were actually retrieved.</p></div>
 </section>
   </div>
   <div class="panel" data-step="5" hidden>
+    <h3 style="margin:0">Before and during training</h3>
+    <p class="hint" style="font-size:15px">Check the plan on your own hardware, then start the run and watch it.</p>
+    <div class="cards">
+      <a class="card" href="#compare-measure" style="text-decoration:none;color:var(--ink)"><b>Measure on your GPU</b><span>Run a few training steps to see real memory use and speed before a long run.</span><span style="color:var(--lime)">Open</span></a>
+      <a class="card" href="#compare-controlled" style="text-decoration:none;color:var(--ink)"><b>Compare architectures</b><span>Same data, batch and GPU for several models: compute, time, memory and RAM.</span><span style="color:var(--lime)">Open</span></a>
+      <a class="card" href="#live" style="text-decoration:none;color:var(--ink)"><b>Watch it train live</b><span>Stream reward, losses and rollouts from your GPU into the app and VELA.</span><span style="color:var(--lime)">Open</span></a>
+    </div>
+    <p class="hint">Settings to start from are in the Plan step under Recipe.</p>
+  </div>
+  <div class="panel" data-step="6" hidden>
     <div class="row"><div><label for="dep">Runs on</label><select id="dep"><option value="cloud">Cloud server</option><option value="edge">Edge device</option><option value="robot">Robot onboard</option></select></div>
       <div></div></div>
     <div id="deployOut"></div>
@@ -250,8 +297,9 @@ pre{background:#120a16;border:1px solid var(--ln);border-radius:8px;padding:12px
 .cf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--ln)}
 .cf input{border:0;background:transparent}
 </style>
-<section class="chat" aria-label="Build assistant">
-  <h2>Talk it through</h2>
+<div class="scrim" id="scrim" hidden></div>
+<section class="chat drawer" id="chatD" aria-label="Build assistant" role="dialog" aria-modal="false">
+  <div class="dhead"><h2>Ask</h2><button class="btn sm" id="askX" type="button" aria-label="Close the assistant">Close</button></div>
   <div class="msgs" id="msgs" aria-live="polite"></div>
   <div class="chips" id="sugg"></div>
   <form class="cf" id="chatF"><label for="chatIn" class="vh">Message the build assistant</label><input id="chatIn" placeholder="Describe what you want to build, or ask about the rig…" autocomplete="off"><button class="btn fill" id="chatGo" type="submit">Send</button></form>
@@ -267,17 +315,7 @@ pre{background:#120a16;border:1px solid var(--ln);border-radius:8px;padding:12px
 .dl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.dl li{display:grid;gap:2px}.dl b{font-weight:600}.dl span{color:var(--mu);font-size:15px}
 .rnote{font-size:13px;color:var(--warn);margin:0}
 </style>
-<aside class="rigp" aria-label="Recommended rig">
-  <h2>Recommended rig</h2>
-  <div class="seg" id="rigSeg" aria-label="Rig tier"></div>
-  <div id="bom"></div>
-  <div class="tot"><span class="hint" style="font-size:15px">New hardware</span><b id="rigTotal"></b></div>
-  <div class="meter" id="rigMeter" role="img" aria-label="Share of budget"><i></i></div>
-  <p class="hint" id="rigBud"></p>
-  <p class="hint" id="rigTrain"></p>
-  <p class="rnote" id="rigNote" hidden></p>
-  <p class="hint" style="color:var(--dusk)">Sample prices, December 2026. “check” means price it yourself before buying.</p>
-</aside>
+
 </main>
 
 <style>.vw{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(3vw,14px);display:grid;gap:18px}</style>
@@ -475,11 +513,11 @@ function clean(s){const o={...BASE,...(s&&typeof s==='object'?s:{})},one=(k,list
   for(const k of ['name','desc','goal'])o[k]=String(o[k]??'').slice(0,300);return pick(o)}
 
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-let S={...EXAMPLES[0].s},curId=null,step=1;
-try{const d=JSON.parse(store.get('trainpath-draft')||'null');if(d&&d.s){S=clean(d.s);curId=typeof d.id==='string'?d.id:null;step=Math.min(5,Math.max(1,+d.step||1))}}catch(e){}
+let S={...EXAMPLES[0].s},curId=null,step=1,psec=0;
+try{const d=JSON.parse(store.get('trainpath-draft')||'null');if(d&&d.s){S=clean(d.s);curId=typeof d.id==='string'?d.id:null;step=Math.min(6,Math.max(1,+d.step||1));psec=Math.max(0,Math.min(9,+d.psec||0))}}catch(e){}
 let BUILDS=[];try{BUILDS=JSON.parse(store.get('trainpath-builds')||'[]').filter(b=>b&&b.s&&typeof b.id==='string').map(b=>({id:b.id.slice(0,40),s:clean(b.s),savedAt:+b.savedAt||Date.now()}))}catch(e){}
 const saveBuilds=()=>store.set('trainpath-builds',JSON.stringify(BUILDS));
-function saveDraft(){store.set('trainpath-draft',JSON.stringify({s:S,id:curId,step}))}
+function saveDraft(){store.set('trainpath-draft',JSON.stringify({s:S,id:curId,step,psec}))}
 
 function plan(s){
   const g=GPUS[s.gpu],n=Math.max(1,s.size),L=s.len,o={steps:[],models:[],loss:[],hp:[],tips:[],risks:[],papers:[],repos:[],stack:[['PyTorch','Training framework','https://pytorch.org'],['Weights & Biases','Tracking, sweeps, model registry',gh('wandb/wandb')]]};
@@ -649,7 +687,8 @@ function render(){
   $('sum').innerHTML=`<h2>${esc(o.title)}</h2><p>${esc(o.why)}</p>${S.goal?`<p>Target: <span style="color:var(--ink)">${esc(S.goal)}</span></p>`:''}
    <div class="kpis"><div class="kpi"><b>${money(c.total)}</b><span>est. total, 3 runs</span></div><div class="kpi"><b>${hrs(c.gpuH)}</b><span>GPU time per run</span></div><div class="kpi"><b>${c.gpus}×</b><span>${esc(g.n)}</span></div></div>
    <div class="meter${over?' over':''}" role="img" aria-label="Share of budget"><i style="width:${Math.min(100,pct*100).toFixed(1)}%"></i></div><div class="status">${esc(status)}</div>`;
-  const sec=(id,h,body)=>`<section class="sec" id="${id}"><h3>${h}</h3>${body}</section>`;
+  window._sum=`<span class="lab">Current plan</span><b>${esc(o.title)}</b><span><b style="color:var(--lime)">${money(c.total)}</b> <span class="lab">training, 3 runs</span></span><span><b>${hrs(c.gpuH)}</b> <span class="lab">per run</span></span><span><b>${c.gpus}× ${esc(g.n)}</b></span><span class="mt"><span class="meter${over?' over':''}" role="img" aria-label="Share of budget"><i style="width:${Math.min(100,pct*100).toFixed(1)}%"></i></span>${Math.round(pct*100)}% of ${money(S.bud)}</span>`;
+  const sec=(id,h,body)=>`<section class="sec" id="p-${id}"><h3>${h}</h3>${body}</section>`;
   const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
   $('plan').innerHTML=
    sec('strategy','Strategy',`<ol>${o.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`)+
@@ -669,15 +708,17 @@ function render(){
    sec('papers','Papers to read',`<ul class="src">${o.papers.map(k=>{const p=PAPERS[k];return `<li><small>${p[1]}</small><a href="${ax(p[2])}">${esc(p[0])}</a></li>`}).join('')}</ul>`)+
    sec('code','Code bases',`<ul class="src">${o.repos.map(k=>{const r=REPOS[k];return `<li><a href="${gh(r[0])}">${esc(r[0])}</a><span class="hint">${esc(r[1])}</span></li>`}).join('')}</ul>`)+
    sec('risks','Watch-outs',li(o.risks.concat(['Write the evaluation before training; it decides when to stop.','Version datasets and configs with every checkpoint so results are reproducible.'])));
+  psecUI();stripUI();
   window._md=`# ${o.title}\n\n${S.desc}\n\nTarget: ${S.goal}\nBudget: ${money(S.bud)} · Est. ${money(c.total)} (3 runs) · ${c.gpus}× ${g.n} · ${hrs(c.gpuH)} GPU per run\n\n## Strategy\n${o.steps.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\n## Models\n${o.models.map(m=>`- ${m[0]}: ${m[1]}`).join('\n')}\n\n## Losses\n${o.loss.map(l=>`- ${l[0]}: ${l[1]}`).join('\n')}\n\n## Hyperparameters\n${o.hp.map(h=>`- ${h[0]}: ${h[1]}`).join('\n')}\n\n## Papers\n${o.papers.map(k=>`- ${PAPERS[k][0]} (${PAPERS[k][1]}) ${ax(PAPERS[k][2])}`).join('\n')}\n\n## Code\n${o.repos.map(k=>`- ${gh(REPOS[k][0])}`).join('\n')}\n`;
   saveDraft();
 }
 
 // ---------- Views, backend, Claude ----------
-const VIEWS=['build','explore','models','training','finetuning','compare','papers','research','rag','live'];let view='build';
+const VIEWS=['build','builds','explore','models','training','finetuning','compare','papers','research','rag','live'];let view='build';
 function route(){const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;else if(/^explore-[a-z0-9-]+$/.test(h))view='explore';else if(/^models-[a-z0-9-]+$/.test(h))view='models';else if(/^training-[a-z0-9-]+$/.test(h))view='training';else if(/^finetuning-[a-z0-9-]+$/.test(h))view='finetuning';else if(/^compare-[a-z]+$/.test(h))view='compare';else if(!h)view='build';else return;
   document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==view);
-  document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
+  document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+(view==='builds'?'build':view)?'page':'false'));
+  if(view!=='build'&&$('chatD').classList.contains('open'))setAsk(false);
   if(view==='research'&&!$('rqOut').children.length)runSearch();
   if(view==='rag'&&!$('ragOut').children.length)loadNews();
   if(view==='explore'){exRender(h||'explore');window.scrollTo(0,0)}
@@ -686,11 +727,13 @@ function route(){const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;else
   if(view==='training'||view==='finetuning'){cRender(CATS.find(c=>c.key===view),h||view);window.scrollTo(0,0)}
   if(view==='papers')papersRender();}
 window.addEventListener('hashchange',route);
-let API=store.get('trainpath-api');
+const DEFAULT_API='https://bullet-train-api-1024873612634.us-west1.run.app';
+const DEV=/[?&]dev\b/.test(location.search);if(DEV)$('connBox').hidden=false;
+let API=(DEV&&store.get('trainpath-api'))||DEFAULT_API;
 const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
 function connUI(){$('apiUrl').value=API;$('connDot').classList.toggle('on',!!API);$('connLabel').textContent=API?'Backend: '+API.replace(/^https?:\/\//,''):'Backend not connected';
   if(!$('wsUrl').value||$('wsUrl').dataset.auto)$('wsUrl').value=API?API.replace(/^http/,'ws').replace(/\/$/,'')+'/ws/train':'ws://localhost:8080/ws/train',$('wsUrl').dataset.auto='1';}
-$('apiSave').addEventListener('click',()=>{API=$('apiUrl').value.trim().replace(/\/$/,'');store.set('trainpath-api',API);connUI()});
+$('apiSave').addEventListener('click',()=>{const v=$('apiUrl').value.trim().replace(/\/$/,'');API=safeUrl(v)||(/^http:\/\/localhost(:\d+)?$/.test(v)?v:'')||DEFAULT_API;store.set('trainpath-api',API===DEFAULT_API?'':API);connUI()});
 async function api(path,opts){if(!API)throw new Error('no backend');const r=await fetch(API+path,opts);if(!r.ok)throw new Error('HTTP '+r.status);return r}
 let samplerP=null;const sampler=()=>samplerP||(samplerP=(window.claude&&window.claude.use)?window.claude.use('sample').catch(()=>null):Promise.resolve(null));
 
@@ -717,14 +760,35 @@ function read(){for(const k of ['task','desc','lab','goal','pri','dep','own','cg
   S.bud=v2bud(+$('budR').value);S.name=$('bName').value.trim();units()}
 
 // ---------- Steps ----------
-const STEPS=['Goal','Data','Hardware','Train','Deploy'];
-function stepsUI(){$('steps').innerHTML=STEPS.map((n,i)=>`<li><button type="button" data-s="${i+1}" class="${i+1<step?'done':''}"${i+1===step?' aria-current="step"':''}><i>${i+1<step?'✓':i+1}</i>${n}</button></li>`).join('');
+const STEPS=['Goal','Data','Hardware','Plan','Train','Deploy'];
+const PSECS=[['overview','Overview','Method, cost, time and budget at a glance'],['strategy','Strategy','The steps from data to a working model'],['models','Models','Foundation models to start from'],['recipe','Recipe','Losses and starting hyperparameters'],['cost','Cost','How the cost and time are worked out'],['stack','Stack','Frameworks and tools'],['papers','Papers','What to read first'],['code','Code','Code bases to start from'],['risks','Watch-outs','What usually goes wrong'],['ai','AI-written plan','A full plan from Claude, citing what was found']];
+function stepsUI(){$('steps').innerHTML=STEPS.map((n,i)=>`<li><button type="button" data-s="${i+1}" class="${i+1<step?'done':''}"${i+1===step?' aria-current="step"':''}><i>${i+1<step?'✓':i+1}</i><span>${n}${i===3&&step===4?`<small>${esc(PSECS[psec][1])}</small>`:''}</span></button></li>`).join('');
   document.querySelectorAll('[data-step]').forEach(p=>p.hidden=+p.dataset.step!==step);
-  $('prevS').disabled=step===1;$('nextS').textContent=step===5?'Save build':'Next: '+STEPS[step]}
-function goStep(n){step=Math.max(1,Math.min(5,n));stepsUI();saveDraft()}
+  const atPlan=step===4;
+  $('prevS').disabled=step===1;
+  $('prevS').textContent=atPlan&&psec>0?'← '+PSECS[psec-1][1]:step>1?'← '+STEPS[step-2]:'Back';
+  $('nextS').textContent=step===6?'Save build':atPlan&&psec<PSECS.length-1?'Next section: '+PSECS[psec+1][1]+' →':'Next: '+STEPS[step]+' →';
+  psecUI();stripUI()}
+function psecUI(){PSECS.forEach(([id],i)=>{const el=id==='overview'?$('sum'):$('p-'+id);if(el)el.hidden=i!==psec});
+  $('psPos').textContent=`Plan · section ${psec+1} of ${PSECS.length}`;
+  $('psBtn').textContent=PSECS[psec][1];
+  $('psMenu').innerHTML=PSECS.map(([id,n,d],i)=>`<button type="button" role="menuitem" data-ps="${i}"${i===psec?' aria-current="true"':''}><i>${i+1}</i><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join('')}
+function goSec(i){psec=Math.max(0,Math.min(PSECS.length-1,i));closePs();stepsUI();saveDraft();$('psBtn').scrollIntoView({block:'nearest'})}
+function closePs(){$('psMenu').hidden=true;$('psBtn').setAttribute('aria-expanded','false')}
+$('psBtn').addEventListener('click',()=>{const open=$('psMenu').hidden;$('psMenu').hidden=!open;$('psBtn').setAttribute('aria-expanded',String(open));if(open)($('psMenu').querySelector('[aria-current=true]')||$('psMenu').firstElementChild).focus()});
+$('psMenu').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(b){goSec(+b.dataset.ps);$('psBtn').focus()}});
+$('psMenu').addEventListener('keydown',e=>{const items=[...$('psMenu').querySelectorAll('button')],i=items.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus()}else if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus()}else if(e.key==='Escape'){closePs();$('psBtn').focus()}});
+document.addEventListener('click',e=>{if(!e.target.closest('.psdd'))closePs()});
+function stripUI(){const el=$('strip');if(!el||!window._sum){return}el.hidden=step===4&&psec===0;el.innerHTML=window._sum}
+function goStep(n){step=Math.max(1,Math.min(6,n));stepsUI();saveDraft()}
 $('steps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)goStep(+b.dataset.s)});
-$('prevS').addEventListener('click',()=>goStep(step-1));
-$('nextS').addEventListener('click',()=>{if(step===5)saveBuild();else goStep(step+1)});
+$('prevS').addEventListener('click',()=>{if(step===4&&psec>0)goSec(psec-1);else goStep(step-1)});
+$('nextS').addEventListener('click',()=>{if(step===6)saveBuild();else if(step===4&&psec<PSECS.length-1)goSec(psec+1);else goStep(step+1)});
+function setAsk(open){$('chatD').classList.toggle('open',open);$('scrim').hidden=!open;$('askB').setAttribute('aria-expanded',String(open));if(open)setTimeout(()=>$('chatIn').focus(),50);else $('askB').focus()}
+$('askB').addEventListener('click',()=>setAsk(!$('chatD').classList.contains('open')));
+$('askX').addEventListener('click',()=>setAsk(false));$('scrim').addEventListener('click',()=>setAsk(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('chatD').classList.contains('open'))setAsk(false)});
 
 // ---------- Rig ----------
 function tiersUI(){$('tiers').innerHTML=TIERS.map(([k,l])=>{const r=rigFor(S,k),o=plan({...S,gpu:r.gpu,rate:r.rate});
@@ -769,7 +833,7 @@ function libUI(){chipRow('fDom',FD,'dom');chipRow('fWhere',FW,'where');chipRow('
 document.querySelector('.lib').addEventListener('click',e=>{
   const c=e.target.closest('[data-k]');if(c){F[c.dataset.k]=c.dataset.v;libUI();return}
   const o=e.target.closest('[data-open]');if(o){const b=BUILDS.find(x=>x.id===o.dataset.open)||EXAMPLES.find(x=>x.id===o.dataset.open);if(!b)return;
-    S={...BASE,...b.s};curId=b.id.startsWith('ex')?null:b.id;if(!curId)S.name=b.s.name+' (copy)';fill();update();goStep(curId?4:1);addMsg('assistant',`Loaded **${b.s.name}**. ${curId?'':'It is a copy of an example, so saving makes it yours. '}Tell me what to change.`);return}
+    S={...BASE,...b.s};psec=0;curId=b.id.startsWith('ex')?null:b.id;if(!curId)S.name=b.s.name+' (copy)';fill();update();goStep(curId?4:1);location.hash='#build';addMsg('assistant',`Loaded **${b.s.name}**. ${curId?'':'It is a copy of an example, so saving makes it yours. '}Tell me what to change.`);return}
   const d=e.target.closest('[data-del]');if(d){const i=BUILDS.findIndex(x=>x.id===d.dataset.del);if(i<0)return;undo={b:BUILDS[i],i};BUILDS.splice(i,1);saveBuilds();if(curId===undo.b.id)curId=null;libUI();savedState();clearTimeout(undo.t);undo.t=setTimeout(()=>{undo=null;libUI()},8000);return}
   if(e.target.id==='undoB'&&undo){BUILDS.splice(undo.i,0,undo.b);saveBuilds();clearTimeout(undo.t);undo=null;libUI();savedState()}});
 $('bSearch').addEventListener('input',libUI);
@@ -779,7 +843,8 @@ function saveBuild(){read();if(!S.name)S.name=(DOMS.find(x=>x[0]===S.dom)[1].spl
   saveBuilds();fill();libUI();savedState();saveDraft()}
 $('saveB').addEventListener('click',saveBuild);
 $('dupB').addEventListener('click',()=>{read();curId=null;S.name=(S.name||'Build')+' (copy)';fill();saveBuild()});
-$('newB').addEventListener('click',()=>{S={...BASE,name:'',desc:'',goal:''};curId=null;fill();update();goStep(1);location.hash='#build';addMsg('assistant','New build. What do you want to make? Describe the robot or model, your data, and your budget.')});
+$('newB2').addEventListener('click',()=>$('newB').click());
+$('newB').addEventListener('click',()=>{psec=0;S={...BASE,name:'',desc:'',goal:''};curId=null;fill();update();goStep(1);location.hash='#build';addMsg('assistant','New build. What do you want to make? Describe the robot or model, your data, and your budget.')});
 $('bkCopy').addEventListener('click',async()=>{const j=JSON.stringify(BUILDS);try{await navigator.clipboard.writeText(j);$('bkSt').textContent=`Copied ${BUILDS.length} builds.`}catch(e){$('bkIn').value=j;$('bkIn').select();$('bkSt').textContent='Select all in the box and copy.'}});
 $('bkImport').addEventListener('click',()=>{try{const a=JSON.parse($('bkIn').value);if(!Array.isArray(a))throw 0;let n=0;
   for(const b of a.slice(0,500))if(b&&b.s&&!BUILDS.some(x=>x.id===String(b.id))){BUILDS.push({id:String(b.id||'b'+Math.random().toString(36).slice(2)).slice(0,40),s:clean(b.s),savedAt:+b.savedAt||Date.now()});n++}
