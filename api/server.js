@@ -54,6 +54,20 @@ const getJSON = async (url, headers = {}) => {
   return r.json();
 };
 
+// Semantic Scholar: keyed requests are limited to 1 per second, so queue them and retry once on 429.
+let s2Next = 0;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function s2JSON(url) {
+  const headers = S2_API_KEY ? { 'x-api-key': S2_API_KEY } : {};
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const wait = s2Next - Date.now();
+    s2Next = Math.max(Date.now(), s2Next) + 1100;
+    if (wait > 0) await sleep(wait);
+    try { return await getJSON(url, headers); }
+    catch (e) { if (!/ 429$/.test(e.message) || attempt) throw e; await sleep(1500); }
+  }
+}
+
 // ---------- arXiv: one shared queue, at most one request every 3 seconds (arXiv terms) ----------
 let arxivChain = Promise.resolve(), arxivLast = 0;
 function arxivFetch(url) {
@@ -92,7 +106,7 @@ async function searchArxiv(q, { cat = '', sort = 'relevance', n = 10 } = {}) {
 async function searchS2(q, n = 10) {
   const url = `https://api.semanticscholar.org/graph/v1/paper/search?query=${encodeURIComponent(q)}&limit=${n}&fields=title,year,citationCount,url,abstract,externalIds`;
   return cached(url, 3600e3, async () => {
-    const j = await getJSON(url, S2_API_KEY ? { 'x-api-key': S2_API_KEY } : {});
+    const j = await s2JSON(url);
     return (j.data || []).map((p) => ({
       source: 'Semantic Scholar', title: p.title, date: String(p.year || ''),
       citations: p.citationCount, summary: (p.abstract || '').slice(0, 600),
@@ -163,7 +177,7 @@ app.get('/api/authors', async (req, res) => {
   if (!q) return res.status(400).json({ error: 'q is required' });
   const url = `https://api.semanticscholar.org/graph/v1/author/search?query=${encodeURIComponent(q)}&limit=5&fields=name,affiliations,paperCount,citationCount,hIndex,papers.title,papers.year,papers.url,papers.externalIds`;
   try {
-    const j = await cached(url, 86400e3, () => getJSON(url, S2_API_KEY ? { 'x-api-key': S2_API_KEY } : {}));
+    const j = await cached(url, 86400e3, () => s2JSON(url));
     res.json({ items: (j.data || []).map((a) => ({
       name: a.name, affiliations: (a.affiliations || []).join(', '), paperCount: a.paperCount,
       citationCount: a.citationCount, hIndex: a.hIndex,
@@ -318,7 +332,9 @@ app.post('/api/summarize', async (req, res) => {
 
 app.get('/healthz', (_, res) => res.send('ok'));
 // Cloud Run's front end reserves some paths ending in "z", so /healthz can 404 there; /health always reaches the app
-app.get('/health', (_, res) => res.send('ok'));
+app.get('/health', (req, res) => (req.query.v !== undefined
+  ? res.json({ ok: true, semanticScholarKey: Boolean(S2_API_KEY), huggingFaceToken: Boolean(HF_TOKEN), githubToken: Boolean(GITHUB_TOKEN) })
+  : res.send('ok')));
 // A plain page at the API's own address, so opening it in a browser shows that it is running
 app.get('/', (_, res) => {
   res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bullet-Train API</title>
