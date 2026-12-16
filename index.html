@@ -6,6 +6,7 @@
 <meta name="claude:search" content="Bullet-Train, an end-to-end workspace for planning AI and robot training builds. You chat with an AI and step through goal, data, hardware, training and deployment to get a training plan, a recommended home or cloud hardware rig with GPUs, robot kits, cameras and controllers, and a cost estimate; save builds, filter example builds, browse models and papers by field and method, by model family such as CNNs and transformers, and by training or fine-tuning method such as LoRA and orthogonal fine-tuning, keep notes, search papers by author, and read the latest AI news in a RAG feed. Dark plum three-column layout with a builds library, guided steps and a parts list, like a lab notebook crossed with a PC part picker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.mode=JSON.parse(localStorage.getItem("bt-mode")||'"expert"')}catch(e){}</script>
 <style>
 /* VOICE: precise, calm lab workspace for building robots and models
    IDEA: a lab notebook crossed with a parts picker: builds on the left, guided steps and chat in the middle, the rig on the right
@@ -709,13 +710,16 @@ function render(){
    sec('code','Code bases',`<ul class="src">${o.repos.map(k=>{const r=REPOS[k];return `<li><a href="${gh(r[0])}">${esc(r[0])}</a><span class="hint">${esc(r[1])}</span></li>`}).join('')}</ul>`)+
    sec('risks','Watch-outs',li(o.risks.concat(['Write the evaluation before training; it decides when to stop.','Version datasets and configs with every checkpoint so results are reproducible.'])));
   psecUI();stripUI();
+  for(const f of RENDER_HOOKS)try{f(o)}catch(e){console.error(e)}
   window._md=`# ${o.title}\n\n${S.desc}\n\nTarget: ${S.goal}\nBudget: ${money(S.bud)} · Est. ${money(c.total)} (3 runs) · ${c.gpus}× ${g.n} · ${hrs(c.gpuH)} GPU per run\n\n## Strategy\n${o.steps.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\n## Models\n${o.models.map(m=>`- ${m[0]}: ${m[1]}`).join('\n')}\n\n## Losses\n${o.loss.map(l=>`- ${l[0]}: ${l[1]}`).join('\n')}\n\n## Hyperparameters\n${o.hp.map(h=>`- ${h[0]}: ${h[1]}`).join('\n')}\n\n## Papers\n${o.papers.map(k=>`- ${PAPERS[k][0]} (${PAPERS[k][1]}) ${ax(PAPERS[k][2])}`).join('\n')}\n\n## Code\n${o.repos.map(k=>`- ${gh(REPOS[k][0])}`).join('\n')}\n`;
   saveDraft();
 }
 
 // ---------- Views, backend, Claude ----------
+const XV={},ROUTE_HOOKS=[],RENDER_HOOKS=[];
 const VIEWS=['build','builds','explore','models','training','finetuning','compare','papers','research','rag','live'];let view='build';
-function route(){const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;else if(/^explore-[a-z0-9-]+$/.test(h))view='explore';else if(/^models-[a-z0-9-]+$/.test(h))view='models';else if(/^training-[a-z0-9-]+$/.test(h))view='training';else if(/^finetuning-[a-z0-9-]+$/.test(h))view='finetuning';else if(/^compare-[a-z]+$/.test(h))view='compare';else if(!h)view='build';else return;
+function route(){const h=location.hash.slice(1);let xv=null;for(const n in XV)if(XV[n].match.test(h)){xv=n;break}
+  if(xv)view=xv;else if(VIEWS.includes(h))view=h;else if(/^explore-[a-z0-9-]+$/.test(h))view='explore';else if(/^models-[a-z0-9-]+$/.test(h))view='models';else if(/^training-[a-z0-9-]+$/.test(h))view='training';else if(/^finetuning-[a-z0-9-]+$/.test(h))view='finetuning';else if(/^compare-[a-z]+$/.test(h))view='compare';else if(!h)view=XV.home?'home':'build';else return;
   document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==view);
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+(view==='builds'?'build':view)?'page':'false'));
   if(view!=='build'&&$('chatD').classList.contains('open'))setAsk(false);
@@ -725,7 +729,9 @@ function route(){const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;else
   if(view==='models'){mRender(h||'models');window.scrollTo(0,0)}
   if(view==='compare'){cmpRender(h||'compare');window.scrollTo(0,0)}
   if(view==='training'||view==='finetuning'){cRender(CATS.find(c=>c.key===view),h||view);window.scrollTo(0,0)}
-  if(view==='papers')papersRender();}
+  if(view==='papers')papersRender();
+  if(xv||(!h&&XV.home)){XV[view].render(h);window.scrollTo(0,0)}
+  for(const f of ROUTE_HOOKS)try{f(view,h)}catch(e){console.error(e)}}
 window.addEventListener('hashchange',route);
 const DEFAULT_API='https://bullet-train-api-1024873612634.us-west1.run.app';
 const DEV=/[?&]dev\b/.test(location.search);if(DEV)$('connBox').hidden=false;
@@ -762,18 +768,20 @@ function read(){for(const k of ['task','desc','lab','goal','pri','dep','own','cg
 // ---------- Steps ----------
 const STEPS=['Goal','Data','Hardware','Plan','Train','Deploy'];
 const PSECS=[['overview','Overview','Method, cost, time and budget at a glance'],['strategy','Strategy','The steps from data to a working model'],['models','Models','Foundation models to start from'],['recipe','Recipe','Losses and starting hyperparameters'],['cost','Cost','How the cost and time are worked out'],['stack','Stack','Frameworks and tools'],['papers','Papers','What to read first'],['code','Code','Code bases to start from'],['risks','Watch-outs','What usually goes wrong'],['ai','AI-written plan','A full plan from Claude, citing what was found']];
-function stepsUI(){$('steps').innerHTML=STEPS.map((n,i)=>`<li><button type="button" data-s="${i+1}" class="${i+1<step?'done':''}"${i+1===step?' aria-current="step"':''}><i>${i+1<step?'✓':i+1}</i><span>${n}${i===3&&step===4?`<small>${esc(PSECS[psec][1])}</small>`:''}</span></button></li>`).join('');
+const BEG_SECS=['overview','strategy','cost','stack','risks'];
+const PSV=()=>document.documentElement.dataset.mode==='beginner'?PSECS.filter(p=>BEG_SECS.includes(p[0])):PSECS;
+function stepsUI(){psec=Math.min(psec,PSV().length-1);$('steps').innerHTML=STEPS.map((n,i)=>`<li><button type="button" data-s="${i+1}" class="${i+1<step?'done':''}"${i+1===step?' aria-current="step"':''}><i>${i+1<step?'✓':i+1}</i><span>${n}${i===3&&step===4?`<small>${esc(PSV()[psec][1])}</small>`:''}</span></button></li>`).join('');
   document.querySelectorAll('[data-step]').forEach(p=>p.hidden=+p.dataset.step!==step);
   const atPlan=step===4;
   $('prevS').disabled=step===1;
-  $('prevS').textContent=atPlan&&psec>0?'← '+PSECS[psec-1][1]:step>1?'← '+STEPS[step-2]:'Back';
-  $('nextS').textContent=step===6?'Save build':atPlan&&psec<PSECS.length-1?'Next section: '+PSECS[psec+1][1]+' →':'Next: '+STEPS[step]+' →';
+  $('prevS').textContent=atPlan&&psec>0?'← '+PSV()[psec-1][1]:step>1?'← '+STEPS[step-2]:'Back';
+  $('nextS').textContent=step===6?'Save build':atPlan&&psec<PSV().length-1?'Next section: '+PSV()[psec+1][1]+' →':'Next: '+STEPS[step]+' →';
   psecUI();stripUI()}
-function psecUI(){PSECS.forEach(([id],i)=>{const el=id==='overview'?$('sum'):$('p-'+id);if(el)el.hidden=i!==psec});
-  $('psPos').textContent=`Plan · section ${psec+1} of ${PSECS.length}`;
-  $('psBtn').textContent=PSECS[psec][1];
-  $('psMenu').innerHTML=PSECS.map(([id,n,d],i)=>`<button type="button" role="menuitem" data-ps="${i}"${i===psec?' aria-current="true"':''}><i>${i+1}</i><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join('')}
-function goSec(i){psec=Math.max(0,Math.min(PSECS.length-1,i));closePs();stepsUI();saveDraft();$('psBtn').scrollIntoView({block:'nearest'})}
+function psecUI(){const L=PSV();psec=Math.min(psec,L.length-1);const cur=L[psec][0];PSECS.forEach(([id])=>{const el=id==='overview'?$('sum'):$('p-'+id);if(el)el.hidden=id!==cur});
+  $('psPos').textContent=`Plan · section ${psec+1} of ${L.length}`;
+  $('psBtn').textContent=L[psec][1];
+  $('psMenu').innerHTML=L.map(([id,n,d],i)=>`<button type="button" role="menuitem" data-ps="${i}"${i===psec?' aria-current="true"':''}><i>${i+1}</i><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join('')}
+function goSec(i){psec=Math.max(0,Math.min(PSV().length-1,i));closePs();stepsUI();saveDraft();$('psBtn').scrollIntoView({block:'nearest'})}
 function closePs(){$('psMenu').hidden=true;$('psBtn').setAttribute('aria-expanded','false')}
 $('psBtn').addEventListener('click',()=>{const open=$('psMenu').hidden;$('psMenu').hidden=!open;$('psBtn').setAttribute('aria-expanded',String(open));if(open)($('psMenu').querySelector('[aria-current=true]')||$('psMenu').firstElementChild).focus()});
 $('psMenu').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(b){goSec(+b.dataset.ps);$('psBtn').focus()}});
@@ -784,7 +792,7 @@ function stripUI(){const el=$('strip');if(!el||!window._sum){return}el.hidden=st
 function goStep(n){step=Math.max(1,Math.min(6,n));stepsUI();saveDraft()}
 $('steps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)goStep(+b.dataset.s)});
 $('prevS').addEventListener('click',()=>{if(step===4&&psec>0)goSec(psec-1);else goStep(step-1)});
-$('nextS').addEventListener('click',()=>{if(step===6)saveBuild();else if(step===4&&psec<PSECS.length-1)goSec(psec+1);else goStep(step+1)});
+$('nextS').addEventListener('click',()=>{if(step===6)saveBuild();else if(step===4&&psec<PSV().length-1)goSec(psec+1);else goStep(step+1)});
 function setAsk(open){$('chatD').classList.toggle('open',open);$('scrim').hidden=!open;$('askB').setAttribute('aria-expanded',String(open));if(open)setTimeout(()=>$('chatIn').focus(),50);else $('askB').focus()}
 $('askB').addEventListener('click',()=>setAsk(!$('chatD').classList.contains('open')));
 $('askX').addEventListener('click',()=>setAsk(false));$('scrim').addEventListener('click',()=>setAsk(false));
@@ -1282,7 +1290,14 @@ Object.assign(PP,{
 '2506.09985':['V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning',2025,['Mido Assran','Adrien Bardes','Nicolas Ballas']],
 '2511.08544':['LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics',2025,['Randall Balestriero','Yann LeCun']],
 '2502.16982':['Muon is Scalable for LLM Training',2025,['Jingyuan Liu','Jianlin Su','Zhilin Yang']],
-'2611.02688':['Accelerating LLM Pretraining with Zeroth-Order Curvature on Idle Serving Compute (ZO-Curv)',2026,['Mingchuan Ma']]});
+'2611.02688':['Accelerating LLM Pretraining with Zeroth-Order Curvature on Idle Serving Compute (ZO-Curv)',2026,['Mingchuan Ma']],
+'2503.00779':['Phantom: Training Robots Without Robots Using Only Human Videos',2025,['Marion Lepert','Jiaying Fang','Jeannette Bohg']],
+'2508.09976':['Masquerade: Learning from In-the-wild Human Videos using Data-Editing',2025,['Marion Lepert','Jiaying Fang','Jeannette Bohg']],
+'2410.24221':['EgoMimic: Scaling Imitation Learning via Egocentric Video',2024,['Simar Kareer','Dhruv Patel','Judy Hoffman','Danfei Xu']],
+'2505.11709':['EgoDex: Learning Dexterous Manipulation from Large-Scale Egocentric Video',2025,['Ryan Hoque','Peide Huang','David J. Yoon','Mouli Sivapurapu','Jian Zhang']],
+'2507.15597':['Being-H0: Vision-Language-Action Pretraining from Large-Scale Human Videos',2025,['Hao Luo','Zongqing Lu']],
+'2510.21571':['Scalable Vision-Language-Action Model Pretraining for Robotic Manipulation with Real-Life Human Activity Videos (VITRA)',2025,['Qixiu Li','Yu Deng','Yaobo Liang','Lin Luo']],
+'2604.27621':['Robot Learning from Human Videos: A Survey',2026,['Junyi Ma','Erhang Zhang','Hesheng Wang']]});
 const CATS=[
  {key:'training',label:'Training',prefix:'Training',intro:'How to train a model from scratch or pretrain a backbone: the optimizer, the schedule, normalization, regularization, memory tricks and scale. These apply whatever the architecture (CNN, ConvMixer, Transformer).',
   title:'Training methods',groups:[
@@ -1302,7 +1317,12 @@ const CATS=[
     M('PlaNet','Google',['1811.04551']),M('Dreamer','Toronto, Google',['1912.01603']),M('DreamerV2','Google',['2010.02193']),M('DreamerV3','DeepMind',['2301.04104'],{repo:'danijar/dreamerv3'}),M('Dreamer 4 (offline, Minecraft)','Google DeepMind',['2509.24527']),
     M('TD-MPC','UC San Diego',['2203.04955']),M('TD-MPC2','UC San Diego',['2310.16828'],{repo:'nicklashansen/tdmpc2'}),M('DIAMOND (diffusion world model)','Geneva, Edinburgh, Microsoft',['2405.12399'],{repo:'eloialonso/diamond'}),M('V-JEPA 2 (video world model for robots)','Meta',['2506.09985'],{repo:'facebookresearch/vjepa2'})]},
   {id:'visualreps',name:'Pretrained visual encoders for control',blurb:'Freeze an encoder pretrained on human video or images and train only the policy on top, instead of learning vision from rewards.',models:[
-    M('R3M','Stanford, Meta',['2203.12601']),M('MVP (masked pretraining)','Berkeley',['2203.06173']),M('VC-1','Meta',['2303.18240'])]}]},
+    M('R3M','Stanford, Meta',['2203.12601']),M('MVP (masked pretraining)','Berkeley',['2203.06173']),M('VC-1','Meta',['2303.18240'])]},
+  {id:'humanvideo',name:'Learning from human videos',blurb:'Turn videos of people doing a task into robot training data: estimate the hand, map it to robot actions, and close the visual gap between human and robot. Try it in Labs › Video → Robot.',models:[
+    M('Phantom (robot overlay, no robot data)','Stanford',['2503.00779'],{repo:'MarionLepert/phantom'}),M('Masquerade (in-the-wild videos)','Stanford',['2508.09976'],{repo:'MarionLepert/phantom'}),
+    M('EgoMimic (Aria glasses + co-training)','Georgia Tech',['2410.24221']),M('EgoDex (829 h dexterous dataset)','Apple',['2505.11709'],{repo:'apple/ml-egodex'}),
+    M('Being-H0 (VLA pretrained on human video)','Peking University, Renmin',['2507.15597'],{repo:'BeingBeyond/Being-H0'}),M('VITRA (VLA from real-life activity video)','Microsoft Research Asia',['2510.21571'],{repo:'microsoft/VITRA'}),
+    M('Survey: robot learning from human videos (2026)','Shanghai Jiao Tong, Cambridge',['2604.27621'],{repo:'IRMVLab/awesome-robot-learning-from-human-videos'})]}]},
  {key:'finetuning',label:'Fine-tuning',prefix:'Fine-tuning',intro:'How to adapt a model that is already pretrained, instead of training an architecture from scratch. Parameter-efficient methods change a small number of weights, or a structured transform of them, and keep most of the pretrained knowledge.',
   title:'Fine-tuning methods',notes:[{date:'2026-12-09',text:'Orthogonal Finetuning (OFT) is a parameter-efficient fine-tuning (PEFT) method used to adapt an already-pretrained model—rather than a base architecture you train from scratch like ConvMixer or a Transformer. While ConvMixer + SE and Vision Transformers define the backbone structure of a neural network, OFT modifies how you update existing weights'}],groups:[
   {id:'orthogonal',name:'Orthogonal fine-tuning (OFT and relatives)',blurb:'Multiply each frozen weight matrix by a learned orthogonal matrix (W→WR) instead of adding to it. Rotating the neurons together keeps the angles between them, so pretrained knowledge is preserved; the methods differ in how they make R cheap.',models:[
@@ -1664,6 +1684,7 @@ $('wsGo').addEventListener('click',()=>{ws&&ws.close();run.rew=[];run.up=[];
   try{ws=new WebSocket(`${$('wsUrl').value.trim()}?run=${encodeURIComponent($('wsRun').value.trim())}`)}catch(e){$('wsSt').textContent='Invalid relay URL';return}
   $('wsSt').textContent='connecting…';ws.onopen=()=>$('wsSt').textContent='live';ws.onerror=()=>$('wsSt').textContent='could not connect (hosted pages only, or relay down)';ws.onclose=()=>{if($('wsSt').textContent==='live')$('wsSt').textContent='disconnected'};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(err){return}
+    if(m&&m.type==='eval'){window.dispatchEvent(new CustomEvent('bt-eval',{detail:m}));return}
     if(m.type==='hello')$('wsSt').textContent=`live · ${String(m.task||'')} · ${String(m.algo||'')}`;
     if(m.type==='metrics'){run.rew.push(+m.reward||0);run.up.push(+m.ep_seconds||0);if(run.rew.length>500){run.rew.shift();run.up.shift()}
       $('runStep').textContent=(+m.step||0).toLocaleString('en-US');$('runRew').textContent=(+m.reward||0).toFixed(1);$('runUp').textContent=(+m.ep_seconds||0).toFixed(1)+' s';
@@ -1674,10 +1695,24 @@ roCharts.observe($('cpChart'));
 
 connUI();cpReset();requestAnimationFrame(cpLoop);
 fill();update();stepsUI();route();
-window.TP={get S(){return S},applyUpdates,splitBlock};loadNews();
+window.TP={get S(){return S},applyUpdates,splitBlock};
+window.BT={get S(){return S},set S(v){S=v},get curId(){return curId},set curId(v){curId=v},get step(){return step},get psec(){return psec},set psec(v){psec=v},get BUILDS(){return BUILDS},get view(){return view},get API(){return API},
+  plan,pick,clean,fill,update,render,goStep,stepsUI,saveBuild,saveBuilds,addMsg,store,esc,money,hrs,chart,ax,gh,hf,curRig,metaOf,llm,api:(p,o)=>api(p,o),
+  PP,PAPERS,REPOS,UNIT,TASKS,PIDX,AUTH,TAXO,FAMILIES,CATS,EXAMPLES,BASE,GPUS,CLOUD,HOME,MV,MP,CV,CL,DOMS,ROBOTS,TIERS,PSECS,
+  route,registerView:(n,v)=>{XV[n]=v},onRoute:f=>ROUTE_HOOKS.push(f),onRender:f=>RENDER_HOOKS.push(f),setAsk:o=>setAsk(o),cRender:(k,h)=>cRender(CATS.find(c=>c.key===k),h)};loadNews();
 addMsg('assistant',BUILDS.length||curId?'Welcome back. Pick a build on the left or tell me what to change.':'Tell me what you want to build: the robot or model, what data you have, and your budget. I will fill in the steps and the rig as we talk.');
 }
 </script>
+<link rel="stylesheet" href="app/app.css">
+<script src="app/shell.js"></script>
+<script src="app/modes.js"></script>
+<script src="app/expert.js"></script>
+<script src="app/data.js"></script>
+<script src="app/labs.js"></script>
+<script src="app/video.js"></script>
+<script src="app/sim.js"></script>
+<script src="app/map.js"></script>
+<script>if(window.BT&&BT.route){try{BT.render()}catch(e){console.error(e)}BT.route()}</script>
 <script type="text/plain" id="benchSrc">
 """Bullet-Train controlled benchmark: train every model on the same random data,
 batch, precision and number of steps, and record what each one costs.

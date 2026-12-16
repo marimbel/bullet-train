@@ -77,6 +77,25 @@ Notes
 - Training uses `scene.xml`; VELA runs the policy in `world.xml` (same robot plus props). Joints are matched by name, so the policy runs fine there; small physics differences between the two scenes can still show up.
 - Balance is a first task that trains on a CPU. For walking, move to GPU-parallel simulation (MuJoCo Playground / MJX or Isaac Lab) and keep the same message format.
 
+## Workspace (app/)
+
+The page is `index.html` plus modules in `app/`, loaded after the main script. They talk to it through `window.BT`
+(state, planner, data tables, `registerView`, `onRoute`, `onRender`). Everything they store lives in the browser's localStorage.
+
+| File | What it adds |
+|---|---|
+| `app/shell.js` | Five-group navigation (Build, Learn, Labs, Train, News), Home with "Continue where you left off", Beginner / Student / Expert modes, Ctrl/⌘ K search, pins, projects with a dated journal |
+| `app/modes.js` | Glossary and hover terms, plain-words plan (Beginner); why-this-value notes, notebook download, learning paths (Student); first projects |
+| `app/expert.js` | Runs import + Doctor + run diff, sanity checks, sweep planner (W&B / Optuna), deploy targets and model card |
+| `app/data.js` | Dataset checker (Hugging Face viewer API, CSV/JSONL, image folders), share links (`#share=`), build diff |
+| `app/labs.js` | Experiment lab (Welch t-test, 95% CI, verdict, next experiment) and Architecture composer |
+| `app/video.js` | Video → Robot lab: MediaPipe hand tracking in the browser, clip QA, retarget preview, JSON + `to_lerobot.py` export |
+| `app/sim.js` | Sim playground: randomization scenarios, side-by-side policies, failure gallery, eval suites for `trainer/train_stream.py --eval-suite` |
+| `app/map.js` | Research map (lineage, trend, new since last visit) and "Try this paper" |
+
+`notebooks/` holds the four first-project notebooks. The trainer now takes `--push-force`, `--friction`, `--mass-scale`,
+`--obs-noise`, `--action-delay` and `--eval-suite`, and streams `eval` messages that the Sim playground shows.
+
 ## Security notes
 
 - The relay refuses publishers until `RELAY_KEY` is set. Trainers send the key in the `x-relay-key` header; use `wss://` for any remote relay.
